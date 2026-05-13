@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ejecutivo de Cuentas — MEDISTOCK</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    :root {
+      --navy:#0B2140; --navy-mid:#133060; --navy-light:#1A4080;
+      --teal:#0D7C8C; --teal-light:#14A8BC; --teal-pale:#E3F6F9;
+      --amber:#D4890A; --amber-pale:#FEF3C7;
+      --green:#16A34A; --green-pale:#DCFCE7;
+      --red:#DC2626; --red-pale:#FEE2E2;
+      --white:#fff; --off-white:#F7FAFC;
+      --grey-1:#EEF2F7; --grey-2:#C8D4E3; --grey-3:#8CA0B8;
+      --text:#1A2B42; --text-soft:#4A637A;
+      --shadow-sm:0 2px 8px rgba(11,33,64,.10);
+      --shadow-md:0 8px 28px rgba(11,33,64,.14);
+      --radius:12px; --transition:.28s cubic-bezier(.25,.8,.25,1);
+      --sidebar:240px; --sidebar-color:#133060;
+    }
+    body { font-family:'DM Sans',sans-serif; color:var(--text); background:var(--off-white); display:flex; min-height:100vh; }
+    .sidebar { width:var(--sidebar); background:var(--sidebar-color); display:flex; flex-direction:column; position:fixed; top:0; left:0; height:100vh; z-index:100; }
+    .sb-logo { padding:20px 18px 18px; border-bottom:1px solid rgba(255,255,255,.08); display:flex; align-items:center; gap:10px; text-decoration:none; }
+    .sb-logo-icon { width:34px; height:34px; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.2); border-radius:8px; display:flex; align-items:center; justify-content:center; }
+    .sb-logo-icon svg { width:17px; height:17px; fill:white; }
+    .sb-logo-name { font-family:'DM Serif Display',serif; font-size:16px; color:white; }
+    .sb-logo-name span { color:var(--teal-light); }
+    .sb-logo-sub { font-size:9px; color:rgba(255,255,255,.35); text-transform:uppercase; letter-spacing:.08em; }
+    .sb-role { padding:12px 16px; border-bottom:1px solid rgba(255,255,255,.08); }
+    .sb-role-badge { background:rgba(20,168,188,.2); border:1px solid rgba(20,168,188,.35); border-radius:8px; padding:8px 12px; display:flex; align-items:center; gap:9px; }
+    .sb-role-icon { font-size:20px; }
+    .sb-role-name { font-size:13px; font-weight:700; color:white; }
+    .sb-role-desc { font-size:10.5px; color:rgba(255,255,255,.45); margin-top:1px; }
+    .sb-nav { flex:1; padding:10px 8px; overflow-y:auto; }
+    .sb-section { font-size:9.5px; font-weight:700; color:rgba(255,255,255,.3); letter-spacing:.1em; text-transform:uppercase; padding:10px 10px 5px; }
+    .sb-link { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:8px; font-size:13px; font-weight:500; color:rgba(255,255,255,.6); transition:all var(--transition); margin-bottom:1px; cursor:pointer; text-decoration:none; }
+    .sb-link:hover { background:rgba(255,255,255,.07); color:white; }
+    .sb-link.active { background:rgba(13,124,140,.3); color:var(--teal-light); }
+    .sl-icon { font-size:16px; width:20px; text-align:center; flex-shrink:0; }
+    .sl-badge { margin-left:auto; background:var(--red); color:white; font-size:10px; font-weight:700; padding:1px 7px; border-radius:10px; }
+    .sb-footer { padding:12px 14px; border-top:1px solid rgba(255,255,255,.08); }
+    .sb-logout { display:flex; align-items:center; gap:8px; font-size:12.5px; color:rgba(255,255,255,.4); cursor:pointer; padding:7px 10px; border-radius:7px; transition:all var(--transition); background:none; border:none; width:100%; font-family:'DM Sans',sans-serif; }
+    .sb-logout:hover { background:rgba(255,255,255,.07); color:rgba(255,255,255,.7); }
+    .main { margin-left:var(--sidebar); flex:1; }
+    .topbar { background:white; border-bottom:1px solid var(--grey-1); padding:0 28px; height:60px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:90; box-shadow:var(--shadow-sm); }
+    .topbar-title { font-size:15.5px; font-weight:700; color:var(--navy); }
+    .topbar-right { display:flex; align-items:center; gap:12px; }
+    .notif-btn { position:relative; width:34px; height:34px; background:var(--grey-1); border:none; border-radius:8px; cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center; }
+    .notif-dot { position:absolute; top:5px; right:5px; width:8px; height:8px; background:var(--red); border-radius:50%; border:2px solid white; }
+    .btn-sm { padding:7px 14px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; border:none; font-family:'DM Sans',sans-serif; text-decoration:none; transition:all var(--transition); display:inline-flex; align-items:center; gap:6px; }
+    .btn-primary { background:linear-gradient(135deg,var(--navy),var(--navy-light)); color:white; }
+    .btn-primary:hover { background:linear-gradient(135deg,var(--navy-light),var(--teal)); }
+    .content { padding:26px 28px; }
+    .page-section { display:none; }
+    .page-section.active { display:block; animation:fadeUp .3s ease; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+    .ph { margin-bottom:22px; }
+    .ph-eye { font-size:11px; font-weight:700; color:var(--teal); letter-spacing:.08em; text-transform:uppercase; margin-bottom:5px; }
+    .ph h1 { font-family:'DM Serif Display',serif; font-size:28px; color:var(--navy); }
+    .ph p { font-size:13.5px; color:var(--text-soft); margin-top:5px; }
+    .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:20px; }
+    .sc { background:white; border-radius:var(--radius); border:1.5px solid var(--grey-1); padding:18px; }
+    .sc-top { display:flex; justify-content:space-between; align-items:start; margin-bottom:12px; }
+    .sc-icon { width:38px; height:38px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:18px; }
+    .ic-teal { background:var(--teal-pale); } .ic-amber { background:var(--amber-pale); } .ic-green { background:var(--green-pale); } .ic-red { background:var(--red-pale); }
+    .sc-tag { font-size:11px; font-weight:600; padding:2px 8px; border-radius:5px; }
+    .tag-up { background:var(--green-pale); color:var(--green); } .tag-down { background:var(--red-pale); color:var(--red); }
+    .sc-val { font-family:'DM Serif Display',serif; font-size:26px; color:var(--navy); }
+    .sc-lbl { font-size:12px; color:var(--text-soft); margin-top:3px; }
+    .card { background:white; border-radius:var(--radius); border:1.5px solid var(--grey-1); overflow:hidden; margin-bottom:18px; }
+    .card-head { padding:14px 20px; border-bottom:1px solid var(--grey-1); display:flex; justify-content:space-between; align-items:center; }
+    .card-head h3 { font-size:14.5px; font-weight:700; color:var(--navy); }
+    .card-head p { font-size:12px; color:var(--text-soft); margin-top:1px; }
+    table { width:100%; border-collapse:collapse; }
+    th { text-align:left; font-size:10.5px; font-weight:700; color:var(--grey-3); letter-spacing:.07em; text-transform:uppercase; padding:10px 18px; background:var(--grey-1); }
+    td { padding:12px 18px; font-size:13px; border-bottom:1px solid var(--grey-1); color:var(--text-soft); }
+    tr:last-child td { border-bottom:none; }
+    tr:hover td { background:var(--off-white); }
+    .td-bold { font-weight:600; color:var(--navy); }
+    .badge { display:inline-flex; align-items:center; font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:12px; }
+    .bg { background:var(--green-pale); color:var(--green); }
+    .ba { background:var(--amber-pale); color:var(--amber); }
+    .br { background:var(--red-pale); color:var(--red); }
+    .bt { background:var(--teal-pale); color:var(--teal); }
+    .bb { background:#EEF2FF; color:#4F46E5; }
+    .btn-aprobar { padding:5px 12px; background:var(--green); color:white; border:none; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; font-family:'DM Sans',sans-serif; transition:background .2s; }
+    .btn-aprobar:hover { background:#15803D; }
+    .btn-rechazar { padding:5px 12px; background:var(--red-pale); color:var(--red); border:1.5px solid var(--red); border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; font-family:'DM Sans',sans-serif; }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .stock-item { display:flex; align-items:center; gap:14px; padding:12px 18px; border-bottom:1px solid var(--grey-1); }
+    .stock-item:last-child { border-bottom:none; }
+    .si-info { flex:1; }
+    .si-name { font-size:13.5px; font-weight:600; color:var(--navy); }
+    .si-sku { font-size:11.5px; color:var(--grey-3); margin-top:2px; }
+    .si-bar-wrap { display:flex; align-items:center; gap:8px; margin-top:6px; }
+    .si-bar { flex:1; height:5px; background:var(--grey-1); border-radius:3px; overflow:hidden; }
+    .si-fill { height:100%; border-radius:3px; }
+    .fill-ok { background:var(--teal); } .fill-low { background:var(--amber); } .fill-crit { background:var(--red); }
+    .si-qty { font-size:11.5px; font-weight:700; color:var(--navy); white-space:nowrap; }
+    @media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr)}.two-col{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="inicio.html" class="sb-logo">
+    <div class="sb-logo-icon"><svg viewBox="0 0 24 24"><path d="M11 3H13V8H18V10H13V22H11V10H6V8H11V3Z"/></svg></div>
+    <div><div class="sb-logo-name">MEDI<span>STOCK</span></div><div class="sb-logo-sub">Staff Portal</div></div>
+  </a>
+  <div class="sb-role">
+    <div class="sb-role-badge">
+      <span class="sb-role-icon">👔</span>
+      <div><div class="sb-role-name">Ejecutivo de Cuentas</div><div class="sb-role-desc">Ventas B2B · Cotizaciones</div></div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Gestión</div>
+    <a class="sb-link active" onclick="show('resumen')"><span class="sl-icon">📊</span>Resumen</a>
+    <a class="sb-link" onclick="show('cotizaciones')"><span class="sl-icon">📝</span>Cotizaciones<span class="sl-badge">3</span></a>
+    <a class="sb-link" onclick="show('aprobaciones')"><span class="sl-icon">✅</span>Aprobaciones<span class="sl-badge">2</span></a>
+    <a class="sb-link" onclick="show('stock')"><span class="sl-icon">📦</span>Stock Multibodega</a>
+    <div class="sb-section">Clientes</div>
+    <a class="sb-link" onclick="show('clientes')"><span class="sl-icon">🏥</span>Mis Clientes</a>
+    <a class="sb-link" onclick="show('ordenes')"><span class="sl-icon">🧾</span>Órdenes activas</a>
+  </nav>
+  <div class="sb-footer">
+    <button class="sb-logout" onclick="location.href='inicio.html'">🚪 Salir al portal</button>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title" id="topTitle">Resumen — Ejecutivo</span>
+    <div class="topbar-right">
+      <button class="notif-btn">🔔<span class="notif-dot"></span></button>
+      <button class="btn-sm btn-primary" onclick="show('cotizaciones')">+ Nueva cotización</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- RESUMEN -->
+    <div class="page-section active" id="sec-resumen">
+      <div class="ph"><div class="ph-eye">Panel ejecutivo</div><h1>Resumen del mes</h1><p>Gestión de ventas y cotizaciones B2B</p></div>
+      <div class="stats-grid">
+        <div class="sc"><div class="sc-top"><div class="sc-icon ic-teal">📝</div><span class="sc-tag tag-up">+4 semana</span></div><div class="sc-val">18</div><div class="sc-lbl">Cotizaciones activas</div></div>
+        <div class="sc"><div class="sc-top"><div class="sc-icon ic-green">✅</div><span class="sc-tag tag-up">↑ 22%</span></div><div class="sc-val">$12.4M</div><div class="sc-lbl">Ventas este mes</div></div>
+        <div class="sc"><div class="sc-top"><div class="sc-icon ic-amber">⏳</div><span class="sc-tag tag-down">2 urgentes</span></div><div class="sc-val">2</div><div class="sc-lbl">Pendiente aprobación</div></div>
+        <div class="sc"><div class="sc-top"><div class="sc-icon ic-teal">🏥</div></div><div class="sc-val">14</div><div class="sc-lbl">Clientes activos</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head"><div><h3>Cotizaciones recientes</h3><p>Últimas enviadas a clientes</p></div></div>
+          <table>
+            <thead><tr><th>Cliente</th><th>Monto</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td class="td-bold">Clínica Las Condes</td><td>$4.2M</td><td><span class="badge bg">Aprobada</span></td></tr>
+              <tr><td class="td-bold">Hospital FACH</td><td>$1.8M</td><td><span class="badge ba">En revisión</span></td></tr>
+              <tr><td class="td-bold">Red Salud UC</td><td>$890K</td><td><span class="badge ba">Pendiente</span></td></tr>
+              <tr><td class="td-bold">Clínica Bupa</td><td>$2.1M</td><td><span class="badge bg">Aprobada</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h3>Stock crítico</h3><p>Alertas de inventario</p></div></div>
+          <div>
+            <div class="stock-item"><div class="si-info"><div class="si-name">Guantes Nitrilo T/M</div><div class="si-sku">MS-EPP-0310</div><div class="si-bar-wrap"><div class="si-bar"><div class="si-fill fill-low" style="width:12%"></div></div><span class="si-qty" style="color:var(--amber)">38 uds</span></div></div></div>
+            <div class="stock-item"><div class="si-info"><div class="si-name">Catéter IV 18G</div><div class="si-sku">MS-DES-0214</div><div class="si-bar-wrap"><div class="si-bar"><div class="si-fill fill-ok" style="width:65%"></div></div><span class="si-qty">120 uds</span></div></div></div>
+            <div class="stock-item"><div class="si-info"><div class="si-name">Monitor OMRON HEM</div><div class="si-sku">MS-MON-0089</div><div class="si-bar-wrap"><div class="si-bar"><div class="si-fill fill-crit" style="width:6%"></div></div><span class="si-qty" style="color:var(--red)">8 uds</span></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COTIZACIONES -->
+    <div class="page-section" id="sec-cotizaciones">
+      <div class="ph"><div class="ph-eye">Ventas</div><h1>Cotizaciones</h1><p>Gestiona propuestas enviadas a instituciones</p></div>
+      <div class="card">
+        <div class="card-head"><div><h3>Cotizaciones activas</h3></div><button class="btn-sm btn-primary">+ Nueva cotización</button></div>
+        <table>
+          <thead><tr><th>N° Cot.</th><th>Cliente</th><th>Ejecutivo</th><th>Productos</th><th>Monto</th><th>Válida hasta</th><th>Estado</th><th>Acción</th></tr></thead>
+          <tbody>
+            <tr><td class="td-bold">COT-0421</td><td>Clínica Las Condes</td><td>Tu nombre</td><td>12 líneas</td><td>$4.200.000</td><td>05-04-2026</td><td><span class="badge bg">Aprobada</span></td><td><a href="#" style="color:var(--teal);font-size:12px;font-weight:600">Ver →</a></td></tr>
+            <tr><td class="td-bold">COT-0418</td><td>Hospital FACH</td><td>Tu nombre</td><td>8 líneas</td><td>$1.800.000</td><td>03-04-2026</td><td><span class="badge ba">En revisión</span></td><td><a href="#" style="color:var(--teal);font-size:12px;font-weight:600">Ver →</a></td></tr>
+            <tr><td class="td-bold">COT-0415</td><td>Red Salud UC</td><td>Tu nombre</td><td>5 líneas</td><td>$890.000</td><td>01-04-2026</td><td><span class="badge ba">Pendiente</span></td><td><a href="#" style="color:var(--teal);font-size:12px;font-weight:600">Ver →</a></td></tr>
+            <tr><td class="td-bold">COT-0410</td><td>Clínica Bupa Stgo</td><td>Tu nombre</td><td>20 líneas</td><td>$2.100.000</td><td>29-03-2026</td><td><span class="badge bg">Aprobada</span></td><td><a href="#" style="color:var(--teal);font-size:12px;font-weight:600">Ver →</a></td></tr>
+            <tr><td class="td-bold">COT-0405</td><td>Hosp. del Trabajador</td><td>Tu nombre</td><td>3 líneas</td><td>$320.000</td><td>25-03-2026</td><td><span class="badge br">Vencida</span></td><td><a href="#" style="color:var(--teal);font-size:12px;font-weight:600">Renovar →</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- APROBACIONES -->
+    <div class="page-section" id="sec-aprobaciones">
+      <div class="ph"><div class="ph-eye">Flujo de trabajo</div><h1>Aprobaciones pendientes</h1><p>Compras institucionales que requieren tu autorización</p></div>
+      <div class="card">
+        <div class="card-head"><div><h3>Órdenes en espera</h3><p>2 órdenes requieren acción inmediata</p></div></div>
+        <table>
+          <thead><tr><th>Orden</th><th>Cliente</th><th>Productos</th><th>Monto</th><th>Urgencia</th><th>Acción</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="td-bold">MS-8821</td><td>Clínica Las Condes</td><td>Monitor signos ×3, Catéter 18G ×200</td><td>$589.970</td>
+              <td><span class="badge br">🚨 Urgente</span></td>
+              <td style="display:flex;gap:6px"><button class="btn-aprobar" onclick="this.textContent='✓';this.style.background='#15803D'">Aprobar</button><button class="btn-rechazar">Rechazar</button></td>
+            </tr>
+            <tr>
+              <td class="td-bold">MS-8819</td><td>Hospital FACH</td><td>Electrodos ECG ×500, Guantes T/M ×50 cajas</td><td>$646.950</td>
+              <td><span class="badge ba">⚠ Normal</span></td>
+              <td style="display:flex;gap:6px"><button class="btn-aprobar" onclick="this.textContent='✓';this.style.background='#15803D'">Aprobar</button><button class="btn-rechazar">Rechazar</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- STOCK -->
+    <div class="page-section" id="sec-stock">
+      <div class="ph"><div class="ph-eye">Inventario</div><h1>Stock Multibodega</h1><p>Disponibilidad en los 5 centros de distribución</p></div>
+      <div class="card">
+        <div class="card-head"><div><h3>Estado de inventario por bodega</h3></div></div>
+        <table>
+          <thead><tr><th>SKU</th><th>Producto</th><th>Bdg. Providencia</th><th>Bdg. Maipú</th><th>Bdg. Quilicura</th><th>Bdg. Concepción</th><th>Bdg. Temuco</th><th>Total</th></tr></thead>
+          <tbody>
+            <tr><td>MS-DES-0101</td><td class="td-bold">Alcohol 70% 1L</td><td>120</td><td>95</td><td>80</td><td>100</td><td>55</td><td class="td-bold" style="color:var(--green)">450</td></tr>
+            <tr><td>MS-DES-0214</td><td class="td-bold">Catéter IV 18G</td><td>40</td><td>30</td><td>25</td><td>15</td><td>10</td><td class="td-bold" style="color:var(--teal)">120</td></tr>
+            <tr><td>MS-EPP-0310</td><td class="td-bold">Guantes Nitrilo T/M</td><td>15</td><td>10</td><td>8</td><td>5</td><td>0</td><td class="td-bold" style="color:var(--amber)">38</td></tr>
+            <tr><td>MS-MON-0089</td><td class="td-bold">Monitor OMRON HEM</td><td>4</td><td>2</td><td>1</td><td>1</td><td>0</td><td class="td-bold" style="color:var(--red)">8</td></tr>
+            <tr><td>MS-DIA-0088</td><td class="td-bold">Electrodos ECG</td><td>280</td><td>200</td><td>180</td><td>200</td><td>120</td><td class="td-bold" style="color:var(--green)">980</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CLIENTES -->
+    <div class="page-section" id="sec-clientes">
+      <div class="ph"><div class="ph-eye">CRM</div><h1>Mis Clientes</h1><p>Instituciones a tu cargo</p></div>
+      <div class="card">
+        <div class="card-head"><h3>Cartera de clientes</h3></div>
+        <table>
+          <thead><tr><th>Institución</th><th>Tipo</th><th>Última compra</th><th>Total historico</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td class="td-bold">Clínica Las Condes</td><td>Red privada</td><td>28-03-2026</td><td>$42M</td><td><span class="badge bg">Activo</span></td></tr>
+            <tr><td class="td-bold">Hospital FACH</td><td>Pública</td><td>25-03-2026</td><td>$28M</td><td><span class="badge bg">Activo</span></td></tr>
+            <tr><td class="td-bold">Red Salud UC</td><td>Red privada</td><td>20-03-2026</td><td>$19M</td><td><span class="badge bg">Activo</span></td></tr>
+            <tr><td class="td-bold">Clínica Bupa Santiago</td><td>Seguro</td><td>15-03-2026</td><td>$31M</td><td><span class="badge bg">Activo</span></td></tr>
+            <tr><td class="td-bold">Hosp. del Trabajador</td><td>Mutual</td><td>01-03-2026</td><td>$8M</td><td><span class="badge ba">Inactivo 28d</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ORDENES -->
+    <div class="page-section" id="sec-ordenes">
+      <div class="ph"><div class="ph-eye">Ventas</div><h1>Órdenes activas</h1><p>Pedidos en proceso de todos tus clientes</p></div>
+      <div class="card">
+        <div class="card-head"><h3>Órdenes en proceso</h3></div>
+        <table>
+          <thead><tr><th>Orden</th><th>Cliente</th><th>Monto</th><th>Estado logístico</th><th>Tracking</th></tr></thead>
+          <tbody>
+            <tr><td class="td-bold">MS-8821</td><td>Clínica Las Condes</td><td>$589.970</td><td><span class="badge ba">En despacho</span></td><td><span style="font-size:12px;color:var(--teal);font-weight:600">SHIP-4821XC</span></td></tr>
+            <tr><td class="td-bold">MS-8819</td><td>Hospital FACH</td><td>$646.950</td><td><span class="badge bt">Preparando</span></td><td>—</td></tr>
+            <tr><td class="td-bold">MS-8815</td><td>Red Salud UC</td><td>$220.000</td><td><span class="badge bg">Entregado</span></td><td><span style="font-size:12px;color:var(--teal);font-weight:600">SHIP-4801XC</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const TITLES = { resumen:'Resumen — Ejecutivo', cotizaciones:'Cotizaciones', aprobaciones:'Aprobaciones pendientes', stock:'Stock Multibodega', clientes:'Mis Clientes', ordenes:'Órdenes activas' };
+  function show(id) {
+    document.querySelectorAll('.page-section').forEach(s=>s.classList.remove('active'));
+    document.querySelectorAll('.sb-link').forEach(l=>l.classList.remove('active'));
+    document.getElementById('sec-'+id).classList.add('active');
+    document.getElementById('topTitle').textContent = TITLES[id]||id;
+    event?.target?.closest('.sb-link')?.classList.add('active');
+  }
+
+  function cerrarSesion() {
+    localStorage.removeItem('ms_access_token');
+    localStorage.removeItem('ms_refresh_token');
+    localStorage.removeItem('medistock_user');
+    localStorage.removeItem('medistock_cart');
+    window.location.href = 'inicio.html';
+  }
+  const _u = JSON.parse(localStorage.getItem('medistock_user') || 'null');
+  if (!_u) window.location.href = 'login.html';
+</script>
+<script src="api.js"></script>
+</body>
+</html>

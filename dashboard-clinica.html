@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mi Portal — MEDISTOCK</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy:#0B2140; --navy-mid:#133060; --navy-light:#1A4080;
+      --teal:#0D7C8C; --teal-light:#14A8BC; --teal-pale:#E3F6F9;
+      --amber:#D4890A; --amber-pale:#FEF3C7;
+      --green:#16A34A; --green-pale:#DCFCE7;
+      --red:#DC2626; --red-pale:#FEE2E2;
+      --white:#FFFFFF; --off-white:#F7FAFC;
+      --grey-1:#EEF2F7; --grey-2:#C8D4E3; --grey-3:#8CA0B8;
+      --text:#1A2B42; --text-soft:#4A637A;
+      --shadow-sm:0 2px 8px rgba(11,33,64,.10);
+      --shadow-md:0 8px 28px rgba(11,33,64,.14);
+      --radius:12px; --transition:.28s cubic-bezier(.25,.8,.25,1);
+      --sidebar:240px;
+    }
+    html { scroll-behavior:smooth; }
+    body { font-family:'DM Sans',sans-serif; color:var(--text); background:var(--off-white); display:flex; min-height:100vh; }
+
+    /* ── SIDEBAR ── */
+    .sidebar { width:var(--sidebar); background:var(--navy); display:flex; flex-direction:column; position:fixed; top:0; left:0; height:100vh; z-index:100; }
+    .sb-logo { padding:22px 20px 20px; border-bottom:1px solid rgba(255,255,255,.08); }
+    .sb-logo a { display:flex; align-items:center; gap:10px; text-decoration:none; }
+    .sb-logo-icon { width:36px; height:36px; background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.1)); border:1px solid rgba(255,255,255,.2); border-radius:9px; display:flex; align-items:center; justify-content:center; }
+    .sb-logo-icon svg { width:18px; height:18px; fill:white; }
+    .sb-logo-name { font-family:'DM Serif Display',serif; font-size:17px; color:white; line-height:1; }
+    .sb-logo-name span { color:var(--teal-light); }
+    .sb-logo-sub { font-size:9.5px; color:rgba(255,255,255,.35); text-transform:uppercase; letter-spacing:.08em; margin-top:1px; }
+    .sb-user { padding:14px 16px; border-bottom:1px solid rgba(255,255,255,.08); }
+    .sb-user-inner { background:rgba(255,255,255,.07); border-radius:10px; padding:10px 12px; display:flex; align-items:center; gap:10px; }
+    .sb-avatar { width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,var(--teal),var(--teal-light)); display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; color:white; flex-shrink:0; }
+    .sb-user-name { font-size:13px; font-weight:600; color:white; line-height:1.2; }
+    .sb-user-rol { font-size:10.5px; color:rgba(255,255,255,.45); margin-top:2px; }
+    .sb-nav { flex:1; padding:12px 10px; overflow-y:auto; }
+    .sb-section { font-size:9.5px; font-weight:700; color:rgba(255,255,255,.3); letter-spacing:.1em; text-transform:uppercase; padding:10px 10px 6px; margin-top:6px; }
+    .sb-link { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:9px; text-decoration:none; font-size:13.5px; font-weight:500; color:rgba(255,255,255,.6); transition:all var(--transition); margin-bottom:2px; cursor:pointer; }
+    .sb-link:hover { background:rgba(255,255,255,.07); color:white; }
+    .sb-link.active { background:rgba(13,124,140,.3); color:var(--teal-light); border:1px solid rgba(13,124,140,.4); }
+    .sb-link .sl-icon { font-size:17px; width:22px; text-align:center; flex-shrink:0; }
+    .sb-link .sl-badge { margin-left:auto; background:var(--amber); color:white; font-size:10px; font-weight:700; padding:2px 7px; border-radius:10px; }
+    .sb-footer { padding:14px 16px; border-top:1px solid rgba(255,255,255,.08); }
+    .sb-logout { display:flex; align-items:center; gap:8px; font-size:13px; color:rgba(255,255,255,.45); cursor:pointer; padding:8px 12px; border-radius:8px; transition:all var(--transition); background:none; border:none; width:100%; font-family:'DM Sans',sans-serif; }
+    .sb-logout:hover { background:rgba(255,255,255,.07); color:rgba(255,255,255,.75); }
+
+    /* ── MAIN ── */
+    .main { margin-left:var(--sidebar); flex:1; display:flex; flex-direction:column; min-height:100vh; }
+    .topbar { background:white; border-bottom:1px solid var(--grey-1); padding:0 32px; height:62px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:90; box-shadow:var(--shadow-sm); }
+    .topbar-title { font-size:16px; font-weight:700; color:var(--navy); }
+    .topbar-right { display:flex; align-items:center; gap:14px; }
+    .notif-btn { position:relative; width:36px; height:36px; background:var(--grey-1); border:none; border-radius:9px; cursor:pointer; font-size:17px; display:flex; align-items:center; justify-content:center; transition:all var(--transition); }
+    .notif-btn:hover { background:var(--teal-pale); }
+    .notif-dot { position:absolute; top:5px; right:5px; width:8px; height:8px; background:var(--red); border-radius:50%; border:2px solid white; }
+    .btn-sm { padding:7px 14px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; border:none; font-family:'DM Sans',sans-serif; text-decoration:none; transition:all var(--transition); display:inline-flex; align-items:center; gap:6px; }
+    .btn-sm-primary { background:linear-gradient(135deg,var(--navy),var(--navy-light)); color:white; }
+    .btn-sm-primary:hover { background:linear-gradient(135deg,var(--navy-light),var(--teal)); transform:translateY(-1px); }
+    .btn-sm-outline { background:white; border:1.5px solid var(--grey-2); color:var(--text-soft); }
+    .btn-sm-outline:hover { border-color:var(--teal); color:var(--teal); }
+
+    .content { padding:28px 32px; flex:1; }
+    .page-section { display:none; }
+    .page-section.active { display:block; animation:fadeUp .3s ease; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+    /* ── PAGE HEADER ── */
+    .ph { margin-bottom:24px; }
+    .ph-eyebrow { font-size:11px; font-weight:700; color:var(--teal); letter-spacing:.08em; text-transform:uppercase; margin-bottom:6px; }
+    .ph h1 { font-family:'DM Serif Display',serif; font-size:clamp(22px,2.5vw,30px); color:var(--navy); line-height:1.2; }
+    .ph p { font-size:14px; color:var(--text-soft); margin-top:6px; }
+
+    /* ── STAT CARDS ── */
+    .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
+    .stat-card { background:white; border-radius:var(--radius); border:1.5px solid var(--grey-1); padding:20px; transition:all var(--transition); }
+    .stat-card:hover { box-shadow:var(--shadow-md); transform:translateY(-2px); }
+    .sc-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; }
+    .sc-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px; }
+    .sc-icon.teal  { background:var(--teal-pale); }
+    .sc-icon.amber { background:var(--amber-pale); }
+    .sc-icon.green { background:var(--green-pale); }
+    .sc-icon.red   { background:var(--red-pale); }
+    .sc-trend { font-size:11.5px; font-weight:600; padding:3px 8px; border-radius:5px; }
+    .sc-trend.up   { background:var(--green-pale); color:var(--green); }
+    .sc-trend.down { background:var(--red-pale); color:var(--red); }
+    .sc-value { font-family:'DM Serif Display',serif; font-size:28px; color:var(--navy); line-height:1; }
+    .sc-label { font-size:12.5px; color:var(--text-soft); margin-top:4px; }
+
+    /* ── TABLES ── */
+    .card { background:white; border-radius:var(--radius); border:1.5px solid var(--grey-1); overflow:hidden; margin-bottom:22px; }
+    .card-head { padding:16px 20px; border-bottom:1px solid var(--grey-1); display:flex; justify-content:space-between; align-items:center; }
+    .card-head h3 { font-size:15px; font-weight:700; color:var(--navy); }
+    .card-head p { font-size:12.5px; color:var(--text-soft); margin-top:2px; }
+    table { width:100%; border-collapse:collapse; }
+    th { text-align:left; font-size:11px; font-weight:700; color:var(--grey-3); letter-spacing:.07em; text-transform:uppercase; padding:11px 20px; background:var(--grey-1); }
+    td { padding:13px 20px; font-size:13.5px; border-bottom:1px solid var(--grey-1); color:var(--text-soft); }
+    tr:last-child td { border-bottom:none; }
+    tr:hover td { background:var(--off-white); }
+    .td-name { font-weight:600; color:var(--navy); }
+    .badge { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px; }
+    .badge-green  { background:var(--green-pale); color:var(--green); }
+    .badge-amber  { background:var(--amber-pale); color:var(--amber); }
+    .badge-red    { background:var(--red-pale); color:var(--red); }
+    .badge-blue   { background:#EEF2FF; color:#4F46E5; }
+    .badge-teal   { background:var(--teal-pale); color:var(--teal); }
+
+    /* ── QUICK ACTIONS ── */
+    .actions-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:22px; }
+    .action-card { background:white; border:1.5px solid var(--grey-1); border-radius:var(--radius); padding:18px; text-align:center; cursor:pointer; transition:all var(--transition); text-decoration:none; }
+    .action-card:hover { border-color:var(--teal); box-shadow:var(--shadow-md); transform:translateY(-2px); }
+    .ac-icon { font-size:28px; display:block; margin-bottom:8px; }
+    .ac-name { font-size:13.5px; font-weight:700; color:var(--navy); }
+    .ac-desc { font-size:12px; color:var(--text-soft); margin-top:3px; }
+
+    /* ── TWO COL ── */
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+
+    /* ── TRACKING ── */
+    .track-list { padding:8px 0; }
+    .track-item { padding:14px 20px; border-bottom:1px solid var(--grey-1); display:flex; align-items:center; gap:14px; }
+    .track-item:last-child { border-bottom:none; }
+    .track-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+    .track-dot.delivered { background:var(--green); }
+    .track-dot.transit   { background:var(--amber); box-shadow:0 0 0 3px var(--amber-pale); }
+    .track-dot.preparing { background:var(--teal); }
+    .track-info { flex:1; }
+    .ti-order { font-size:13.5px; font-weight:700; color:var(--navy); }
+    .ti-detail { font-size:12px; color:var(--text-soft); margin-top:2px; }
+    .ti-right { text-align:right; font-size:12.5px; }
+    .ti-date { color:var(--grey-3); }
+    .ti-amount { font-weight:700; color:var(--navy); margin-top:2px; }
+
+    /* ── CATALOG MINI ── */
+    .mini-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; padding:16px; }
+    .mini-prod { border:1.5px solid var(--grey-1); border-radius:10px; overflow:hidden; transition:all var(--transition); cursor:pointer; }
+    .mini-prod:hover { border-color:var(--teal); box-shadow:var(--shadow-sm); }
+    .mp-img { height:90px; background:var(--grey-1); display:flex; align-items:center; justify-content:center; font-size:36px; }
+    .mp-body { padding:10px; }
+    .mp-name { font-size:12.5px; font-weight:600; color:var(--navy); line-height:1.3; }
+    .mp-price { font-size:13px; font-weight:700; color:var(--teal); margin-top:4px; }
+
+    @media(max-width:900px) {
+      .sidebar { transform:translateX(-100%); }
+      .main { margin-left:0; }
+      .stats-grid { grid-template-columns:repeat(2,1fr); }
+      .actions-grid { grid-template-columns:repeat(2,1fr); }
+      .two-col { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <a href="inicio.html">
+      <div class="sb-logo-icon"><svg viewBox="0 0 24 24"><path d="M11 3H13V8H18V10H13V22H11V10H6V8H11V3Z"/></svg></div>
+      <div><div class="sb-logo-name">MEDI<span>STOCK</span></div><div class="sb-logo-sub">Portal Cliente</div></div>
+    </a>
+  </div>
+  <div class="sb-user">
+    <div class="sb-user-inner">
+      <div class="sb-avatar" id="sbAvatar">CL</div>
+      <div><div class="sb-user-name" id="sbName">—</div><div class="sb-user-rol" id="sbRol">Institución</div></div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Principal</div>
+    <a class="sb-link active" onclick="showSection('resumen')"><span class="sl-icon">📊</span> Resumen</a>
+    <a class="sb-link" onclick="showSection('pedidos')"><span class="sl-icon">📦</span> Mis Pedidos <span class="sl-badge">2</span></a>
+    <a class="sb-link" onclick="showSection('catalogo')"><span class="sl-icon">🏷️</span> Catálogo</a>
+    <div class="sb-section">Cuenta</div>
+    <a class="sb-link" onclick="showSection('documentos')"><span class="sl-icon">📄</span> Documentos</a>
+    <a class="sb-link" onclick="showSection('perfil')"><span class="sl-icon">👤</span> Mi Perfil</a>
+    <a class="sb-link" href="catalogo.html"><span class="sl-icon">🛒</span> Ir a comprar</a>
+  </nav>
+  <div class="sb-footer">
+    <button class="sb-logout" onclick="cerrarSesion()">🚪 Cerrar sesión</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbarTitle">Resumen</div>
+    <div class="topbar-right">
+      <button class="notif-btn" title="Notificaciones">🔔<span class="notif-dot"></span></button>
+      <a href="catalogo.html" class="btn-sm btn-sm-primary">+ Nueva compra</a>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ── RESUMEN ── -->
+    <div class="page-section active" id="sec-resumen">
+      <div class="ph">
+        <div class="ph-eyebrow">Panel principal</div>
+        <h1 id="welcomeTitle">Bienvenido</h1>
+        <p>Resumen de tu actividad en MEDISTOCK</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="sc-header"><div class="sc-icon teal">📦</div><span class="sc-trend up">+3 este mes</span></div>
+          <div class="sc-value">12</div><div class="sc-label">Pedidos realizados</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-header"><div class="sc-icon amber">⏳</div><span class="sc-trend down">2 pendientes</span></div>
+          <div class="sc-value">2</div><div class="sc-label">En camino</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-header"><div class="sc-icon green">💰</div><span class="sc-trend up">↑ 12%</span></div>
+          <div class="sc-value">$847K</div><div class="sc-label">Total comprado</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-header"><div class="sc-icon teal">📄</div></div>
+          <div class="sc-value">8</div><div class="sc-label">Documentos emitidos</div>
+        </div>
+      </div>
+
+      <div class="actions-grid">
+        <a href="catalogo.html" class="action-card">
+          <span class="ac-icon">🛒</span>
+          <div class="ac-name">Nueva compra</div>
+          <div class="ac-desc">Ver catálogo completo</div>
+        </a>
+        <div class="action-card" onclick="showSection('pedidos')">
+          <span class="ac-icon">📦</span>
+          <div class="ac-name">Mis pedidos</div>
+          <div class="ac-desc">Estado y seguimiento</div>
+        </div>
+        <a href="boleta.html" class="action-card">
+          <span class="ac-icon">📄</span>
+          <div class="ac-name">Mis documentos</div>
+          <div class="ac-desc">Boletas y facturas</div>
+        </a>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head"><div><h3>Pedidos recientes</h3><p>Últimas órdenes realizadas</p></div></div>
+          <div class="track-list">
+            <div class="track-item">
+              <span class="track-dot transit"></span>
+              <div class="track-info"><div class="ti-order">MS-1774743736311</div><div class="ti-detail">Jeringas 5mL × 200 · Guantes T/M × 100</div></div>
+              <div class="ti-right"><div class="ti-date">28-03-2026</div><div class="ti-amount">$4.748</div></div>
+            </div>
+            <div class="track-item">
+              <span class="track-dot delivered"></span>
+              <div class="track-info"><div class="ti-order">MS-1774700000001</div><div class="ti-detail">Alcohol Isopropílico × 5 litros</div></div>
+              <div class="ti-right"><div class="ti-date">22-03-2026</div><div class="ti-amount">$19.950</div></div>
+            </div>
+            <div class="track-item">
+              <span class="track-dot delivered"></span>
+              <div class="track-info"><div class="ti-order">MS-1774650000002</div><div class="ti-detail">Catéter IV 18G × Caja 50</div></div>
+              <div class="ti-right"><div class="ti-date">15-03-2026</div><div class="ti-amount">$24.900</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h3>Productos frecuentes</h3><p>Los que más compras</p></div></div>
+          <div class="mini-grid">
+            <div class="mini-prod" onclick="location.href='catalogo.html'">
+              <div class="mp-img">💉</div>
+              <div class="mp-body"><div class="mp-name">Jeringas 5mL</div><div class="mp-price">$8.490</div></div>
+            </div>
+            <div class="mini-prod" onclick="location.href='catalogo.html'">
+              <div class="mp-img">🧤</div>
+              <div class="mp-body"><div class="mp-name">Guantes Nitrilo</div><div class="mp-price">$12.900</div></div>
+            </div>
+            <div class="mini-prod" onclick="location.href='catalogo.html'">
+              <div class="mp-img">🩹</div>
+              <div class="mp-body"><div class="mp-name">Apósitos</div><div class="mp-price">$67.900</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PEDIDOS ── -->
+    <div class="page-section" id="sec-pedidos">
+      <div class="ph"><div class="ph-eyebrow">Historial</div><h1>Mis Pedidos</h1><p>Estado de todas tus órdenes</p></div>
+      <div class="card">
+        <div class="card-head"><div><h3>Órdenes de compra</h3></div><a href="catalogo.html" class="btn-sm btn-sm-primary">+ Nueva compra</a></div>
+        <table>
+          <thead><tr><th>Orden</th><th>Fecha</th><th>Productos</th><th>Total</th><th>Estado</th><th>Tracking</th></tr></thead>
+          <tbody>
+            <tr><td class="td-name">MS-1774743736311</td><td>28-03-2026</td><td>Jeringas + Guantes</td><td>$4.748</td><td><span class="badge badge-amber">⏳ En camino</span></td><td><a href="#" style="color:var(--teal);font-size:12.5px;font-weight:600">Ver tracking →</a></td></tr>
+            <tr><td class="td-name">MS-1774700000001</td><td>22-03-2026</td><td>Alcohol Isopropílico ×5</td><td>$19.950</td><td><span class="badge badge-green">✓ Entregado</span></td><td><a href="#" style="color:var(--teal);font-size:12.5px;font-weight:600">Ver →</a></td></tr>
+            <tr><td class="td-name">MS-1774650000002</td><td>15-03-2026</td><td>Catéter IV Caja 50</td><td>$24.900</td><td><span class="badge badge-green">✓ Entregado</span></td><td><a href="#" style="color:var(--teal);font-size:12.5px;font-weight:600">Ver →</a></td></tr>
+            <tr><td class="td-name">MS-1774500000003</td><td>01-03-2026</td><td>Electrodos ECG ×3 cajas</td><td>$13.470</td><td><span class="badge badge-green">✓ Entregado</span></td><td><a href="#" style="color:var(--teal);font-size:12.5px;font-weight:600">Ver →</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── CATÁLOGO ── -->
+    <div class="page-section" id="sec-catalogo">
+      <div class="ph"><div class="ph-eyebrow">Compras</div><h1>Catálogo</h1><p>Accede al catálogo completo de insumos</p></div>
+      <div class="card" style="padding:48px;text-align:center;">
+        <div style="font-size:56px;margin-bottom:16px">🏷️</div>
+        <h3 style="font-size:20px;color:var(--navy);margin-bottom:8px">Catálogo completo de insumos</h3>
+        <p style="color:var(--text-soft);margin-bottom:24px">+4.200 productos disponibles con stock en tiempo real</p>
+        <a href="catalogo.html" class="btn-sm btn-sm-primary" style="font-size:15px;padding:12px 28px">Ir al catálogo →</a>
+      </div>
+    </div>
+
+    <!-- ── DOCUMENTOS ── -->
+    <div class="page-section" id="sec-documentos">
+      <div class="ph"><div class="ph-eyebrow">Finanzas</div><h1>Mis Documentos</h1><p>Boletas y facturas de tus compras</p></div>
+      <div class="card">
+        <div class="card-head"><div><h3>Historial de documentos</h3></div><a href="boleta.html" class="btn-sm btn-sm-primary">📄 Último documento</a></div>
+        <table>
+          <thead><tr><th>Documento</th><th>Tipo</th><th>Fecha</th><th>Orden</th><th>Total</th><th>Acción</th></tr></thead>
+          <tbody>
+            <tr><td class="td-name">B-47382</td><td><span class="badge badge-teal">Boleta</span></td><td>28-03-2026</td><td>MS-1774743736311</td><td>$4.748</td><td><a href="boleta.html" style="color:var(--teal);font-size:12.5px;font-weight:600">Descargar →</a></td></tr>
+            <tr><td class="td-name">B-44210</td><td><span class="badge badge-teal">Boleta</span></td><td>22-03-2026</td><td>MS-1774700000001</td><td>$19.950</td><td><a href="boleta.html" style="color:var(--teal);font-size:12.5px;font-weight:600">Descargar →</a></td></tr>
+            <tr><td class="td-name">F-12850</td><td><span class="badge badge-blue">Factura</span></td><td>15-03-2026</td><td>MS-1774650000002</td><td>$24.900</td><td><a href="boleta.html" style="color:var(--teal);font-size:12.5px;font-weight:600">Descargar →</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── PERFIL ── -->
+    <div class="page-section" id="sec-perfil">
+      <div class="ph"><div class="ph-eyebrow">Cuenta</div><h1>Mi Perfil</h1><p>Datos de tu cuenta MEDISTOCK</p></div>
+      <div class="two-col">
+        <div class="card" style="padding:24px">
+          <h3 style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:16px">Datos personales</h3>
+          <div id="perfilData" style="font-size:13.5px;color:var(--text-soft);line-height:2"></div>
+        </div>
+        <div class="card" style="padding:24px">
+          <h3 style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:16px">Tipo de cuenta</h3>
+          <div id="perfilTipo" style="font-size:13.5px;color:var(--text-soft);line-height:2"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+  const SECTIONS = { resumen:'Resumen', pedidos:'Mis Pedidos', catalogo:'Catálogo', documentos:'Mis Documentos', perfil:'Mi Perfil' };
+
+  function showSection(id) {
+    document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.sb-link').forEach(l => l.classList.remove('active'));
+    document.getElementById('sec-' + id).classList.add('active');
+    document.getElementById('topbarTitle').textContent = SECTIONS[id] || id;
+    event?.target?.closest('.sb-link')?.classList.add('active');
+  }
+
+  function cerrarSesion() {
+    localStorage.removeItem('ms_access_token');
+    localStorage.removeItem('ms_refresh_token');
+    localStorage.removeItem('medistock_user');
+    localStorage.removeItem('medistock_cart');
+    window.location.href = 'inicio.html';
+  }
+
+  // Init user data
+  const user = JSON.parse(localStorage.getItem('medistock_user') || 'null');
+  if (!user) { window.location.href = 'login.html'; }
+  else {
+    const nombre = user.nombre || user.email || 'Usuario';
+    const initials = nombre.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+    document.getElementById('sbAvatar').textContent = initials;
+    document.getElementById('sbName').textContent = nombre;
+    const rolLabel = {clinica:'Institución / B2B', paciente:'Paciente Domiciliario', admin:'Administrador', ejecutivo:'Ejecutivo', logistica:'Logística', finanzas:'Finanzas'};
+    document.getElementById('sbRol').textContent = rolLabel[user.rol || user.tipo] || 'Usuario';
+    document.getElementById('welcomeTitle').textContent = 'Hola, ' + nombre.split(' ')[0] + ' 👋';
+    document.getElementById('perfilData').innerHTML =
+      `<b>Nombre:</b> ${nombre}<br><b>Email:</b> ${user.email}<br><b>RUT:</b> ${user.rut||'—'}<br>${user.razon_social?`<b>Institución:</b> ${user.razon_social}<br>`:''}`;
+    document.getElementById('perfilTipo').innerHTML =
+      `<b>Rol:</b> ${rolLabel[user.rol || user.tipo] || 'Usuario'}<br><b>Estado:</b> <span style="color:var(--green);font-weight:700">✓ Activo</span>`;
+  }
+    document.getElementById('perfilTipo').innerHTML =
+      `<b>Tipo:</b> ${user.tipo==='empresa'?'Institución / Empresa':'Paciente Domiciliario'}<br><b>Estado:</b> <span style="color:var(--green);font-weight:700">✓ Activo</span><br><b>Desde:</b> ${new Date().toLocaleDateString('es-CL')}`;
+  }
+</script>
+<script src="api.js"></script>
+</body>
+</html>

@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Iniciar Sesión — MEDISTOCK</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:       #0B2140;
+      --navy-mid:   #133060;
+      --navy-light: #1A4080;
+      --teal:       #0D7C8C;
+      --teal-light: #14A8BC;
+      --teal-pale:  #E3F6F9;
+      --amber:      #D4890A;
+      --white:      #FFFFFF;
+      --off-white:  #F7FAFC;
+      --grey-1:     #EEF2F7;
+      --grey-2:     #C8D4E3;
+      --grey-3:     #8CA0B8;
+      --text:       #1A2B42;
+      --text-soft:  #4A637A;
+      --shadow-sm:  0 2px 8px rgba(11,33,64,.10);
+      --shadow-md:  0 8px 28px rgba(11,33,64,.14);
+      --shadow-lg:  0 24px 64px rgba(11,33,64,.22);
+      --radius:     14px;
+      --transition: .28s cubic-bezier(.25,.8,.25,1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      overflow: auto;
+    }
+
+    /* ======== LEFT PANEL ======== */
+    .left-panel {
+      width: 52%;
+      background: linear-gradient(150deg, var(--navy) 0%, var(--navy-mid) 55%, var(--teal) 100%);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 44px 52px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* grid lines */
+    .left-panel::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    /* glow orbs */
+    .orb {
+      position: absolute; border-radius: 50%;
+      filter: blur(80px); pointer-events: none;
+    }
+    .orb-1 { width: 400px; height: 400px; background: rgba(13,124,140,.35); top: -80px; right: -80px; }
+    .orb-2 { width: 300px; height: 300px; background: rgba(20,168,188,.20); bottom: 60px; left: -60px; }
+
+    /* cross watermark */
+    .cross-mark {
+      position: absolute;
+      right: -30px; top: 50%;
+      transform: translateY(-50%);
+      width: 260px; height: 260px;
+      opacity: .055;
+    }
+    .cross-mark::before, .cross-mark::after {
+      content: ''; position: absolute;
+      background: white; border-radius: 8px;
+    }
+    .cross-mark::before { width: 100%; height: 28%; top: 36%; left: 0; }
+    .cross-mark::after  { width: 28%; height: 100%; left: 36%; top: 0; }
+
+    /* logo */
+    .lp-logo {
+      display: flex; align-items: center; gap: 12px;
+      text-decoration: none; position: relative; z-index: 2;
+    }
+    .lp-logo-icon {
+      width: 44px; height: 44px;
+      background: rgba(255,255,255,.15);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lp-logo-icon svg { width: 22px; height: 22px; fill: white; }
+    .lp-logo-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px; color: white; line-height: 1;
+    }
+    .lp-logo-name span { color: var(--teal-light); }
+    .lp-logo-sub {
+      font-size: 10px; font-weight: 500;
+      color: rgba(255,255,255,.45);
+      letter-spacing: .09em; text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* center content */
+    .lp-content {
+      position: relative; z-index: 2;
+      margin-top: auto; margin-bottom: auto;
+    }
+    .lp-eyebrow {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(255,255,255,.12); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,.20);
+      color: var(--teal-light); font-size: 11.5px; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase;
+      padding: 5px 14px; border-radius: 20px; margin-bottom: 22px;
+    }
+    .lp-eyebrow::before { content:'●'; font-size: 7px; animation: blink 1.6s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
+
+    .lp-content h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(28px, 3vw, 42px);
+      color: white; line-height: 1.15; margin-bottom: 16px;
+    }
+    .lp-content h2 em { font-style: italic; color: var(--teal-light); }
+    .lp-content p {
+      font-size: 15.5px; color: rgba(255,255,255,.65);
+      line-height: 1.7; max-width: 380px; margin-bottom: 36px;
+    }
+
+    /* stats row */
+    .lp-stats {
+      display: flex; gap: 28px;
+      padding-top: 28px;
+      border-top: 1px solid rgba(255,255,255,.13);
+    }
+    .lp-stat-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: 26px; color: white; line-height: 1;
+    }
+    .lp-stat-label {
+      font-size: 12px; color: rgba(255,255,255,.50); margin-top: 3px;
+    }
+
+    /* bottom note */
+    .lp-bottom {
+      position: relative; z-index: 2;
+      display: flex; align-items: center; gap: 10px;
+      font-size: 12.5px; color: rgba(255,255,255,.40);
+    }
+    .lp-bottom a { color: rgba(255,255,255,.55); text-decoration: none; }
+    .lp-bottom a:hover { color: var(--teal-light); }
+
+    /* ======== RIGHT PANEL ======== */
+    .right-panel {
+      flex: 1;
+      background: var(--off-white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 32px;
+      overflow-y: auto;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 460px;
+    }
+
+    /* title */
+    .lb-title {
+      margin-bottom: 32px;
+    }
+    .lb-title h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 30px; color: var(--navy); line-height: 1.2;
+    }
+    .lb-title p {
+      font-size: 14.5px; color: var(--text-soft);
+      margin-top: 6px; line-height: 1.55;
+    }
+
+    /* role selector */
+    .role-label {
+      font-size: 12px; font-weight: 700;
+      color: var(--text-soft); letter-spacing: .08em;
+      text-transform: uppercase; margin-bottom: 12px;
+      display: block;
+    }
+    .role-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .role-grid-2 .role-btn { padding: 26px 16px; }
+    .role-grid-2 .rb-icon { font-size: 38px; margin-bottom: 10px; }
+    .role-grid-2 .rb-name { font-size: 14.5px; }
+    .rb-sub {
+      display: block; font-size: 11.5px; color: var(--grey-3);
+      margin-top: 5px; font-weight: 400; line-height: 1.4;
+    }
+    .role-btn.active .rb-sub { color: var(--text-soft); }
+    .role-btn {
+      padding: 14px 10px;
+      border: 2px solid var(--grey-1);
+      border-radius: var(--radius);
+      background: white;
+      cursor: pointer;
+      text-align: center;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .role-btn::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--navy), var(--teal));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition);
+    }
+    .role-btn:hover {
+      border-color: var(--grey-2);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-2px);
+    }
+    .role-btn:hover::after { transform: scaleX(1); }
+    .role-btn.active {
+      border-color: var(--navy);
+      background: linear-gradient(145deg, rgba(11,33,64,.04), rgba(13,124,140,.06));
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .role-btn.active::after { transform: scaleX(1); }
+
+    .rb-icon { font-size: 28px; display: block; margin-bottom: 7px; }
+    .rb-name {
+      font-size: 12px; font-weight: 600; color: var(--navy);
+      line-height: 1.3;
+    }
+    .rb-check {
+      position: absolute; top: 7px; right: 7px;
+      width: 18px; height: 18px;
+      background: var(--navy); border-radius: 50%;
+      display: none; align-items: center; justify-content: center;
+      font-size: 10px; color: white; font-weight: 700;
+    }
+    .role-btn.active .rb-check { display: flex; }
+
+    /* divider */
+    .form-divider {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 22px;
+    }
+    .form-divider::before, .form-divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--grey-2);
+    }
+    .form-divider span {
+      font-size: 12px; color: var(--grey-3); font-weight: 500; white-space: nowrap;
+    }
+
+    /* form */
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; font-weight: 600; color: var(--text-soft);
+      margin-bottom: 8px;
+    }
+    .form-group label a {
+      font-size: 12px; color: var(--teal); text-decoration: none; font-weight: 500;
+    }
+    .form-group label a:hover { text-decoration: underline; }
+
+    .input-wrap { position: relative; }
+    .input-icon {
+      position: absolute; left: 14px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px; pointer-events: none;
+      opacity: .5;
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px 16px 12px 42px;
+      border: 1.5px solid var(--grey-2);
+      border-radius: 10px;
+      font-size: 14px; color: var(--text);
+      background: white;
+      outline: none;
+      font-family: 'DM Sans', sans-serif;
+      transition: all var(--transition);
+    }
+    .form-input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(13,124,140,.10);
+    }
+    .form-input::placeholder { color: var(--grey-3); }
+
+    .toggle-pw {
+      position: absolute; right: 14px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      font-size: 16px; color: var(--grey-3);
+      padding: 4px; transition: color var(--transition);
+    }
+    .toggle-pw:hover { color: var(--text-soft); }
+
+    .form-remember {
+      display: flex; align-items: center; gap: 9px;
+      font-size: 13.5px; color: var(--text-soft);
+      margin-bottom: 22px; cursor: pointer;
+    }
+    .form-remember input[type="checkbox"] {
+      width: 16px; height: 16px; accent-color: var(--navy);
+      cursor: pointer;
+    }
+
+    /* submit */
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      color: white; border: none; border-radius: 11px;
+      font-size: 15px; font-weight: 700;
+      cursor: pointer; font-family: 'DM Sans', sans-serif;
+      transition: all var(--transition);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 4px 16px rgba(11,33,64,.25);
+      position: relative; overflow: hidden;
+    }
+    .btn-submit::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--navy-light), var(--teal));
+      opacity: 0; transition: opacity var(--transition);
+    }
+    .btn-submit:hover::before { opacity: 1; }
+    .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(11,33,64,.30); }
+    .btn-submit span { position: relative; z-index: 1; }
+
+    /* role badge shown on button */
+    .btn-role-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(255,255,255,.15); border-radius: 20px;
+      padding: 3px 10px; font-size: 12.5px; font-weight: 600;
+      position: relative; z-index: 1;
+    }
+
+    /* register link */
+    .register-row {
+      text-align: center;
+      font-size: 13.5px; color: var(--text-soft);
+      margin-top: 20px;
+    }
+    .register-row a { color: var(--teal); font-weight: 600; text-decoration: none; }
+    .register-row a:hover { text-decoration: underline; }
+
+    /* info box per role */
+    .role-info-box {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1.5px solid var(--grey-1);
+      background: white;
+      display: flex; gap: 12px; align-items: flex-start;
+      animation: fadeIn .25s ease;
+    }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+    .rib-icon {
+      width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .rib-text { font-size: 12.5px; color: var(--text-soft); line-height: 1.55; }
+    .rib-text strong { color: var(--navy); font-weight: 600; display: block; margin-bottom: 2px; }
+
+    /* colors per role */
+    .rib-clinica   { background: #E3F6F9; }
+    .rib-paciente  { background: #E8F5E9; }
+    .rib-ejecutivo { background: #EEF2FF; }
+    .rib-logistica { background: #FFF8E7; }
+    .rib-finanzas  { background: #FEF2F2; }
+    .rib-admin     { background: #F3F0FF; }
+    .rib-empresa   { background: #E3F6F9; }
+
+    /* redirect tag */
+    .redirect-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 600; padding: 2px 8px;
+      border-radius: 5px; margin-top: 5px;
+      background: var(--grey-1); color: var(--text-soft);
+    }
+
+    /* responsive */
+    @media (max-width: 900px) {
+      body { flex-direction: column; overflow: auto; }
+      .left-panel { width: 100%; min-height: 240px; padding: 32px; }
+      .lp-content h2 { font-size: 26px; }
+      .lp-content p, .lp-stats { display: none; }
+      .right-panel { padding: 32px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ========== LEFT PANEL ========== -->
+<div class="left-panel">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="cross-mark"></div>
+
+  <!-- Logo -->
+  <a href="inicio.html" class="lp-logo">
+    <div class="lp-logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M11 3H13V8H18V10H13V22H11V10H6V8H11V3Z"/></svg>
+    </div>
+    <div>
+      <div class="lp-logo-name">MEDI<span>STOCK</span></div>
+      <div class="lp-logo-sub">Insumos &amp; Equipamiento Clínico</div>
+    </div>
+  </a>
+
+  <!-- Main content -->
+  <div class="lp-content">
+    <div class="lp-eyebrow">Plataforma segura</div>
+    <h2>Acceda a su<br/><em>portal personalizado</em></h2>
+    <p>Cada rol tiene su propio panel de control con las herramientas que necesita para gestionar el flujo clínico de MEDISTOCK.</p>
+
+    <div class="lp-stats">
+      <div>
+        <div class="lp-stat-num">6</div>
+        <div class="lp-stat-label">Tipos de acceso</div>
+      </div>
+      <div>
+        <div class="lp-stat-num">5</div>
+        <div class="lp-stat-label">Centros conectados</div>
+      </div>
+      <div>
+        <div class="lp-stat-num">24/7</div>
+        <div class="lp-stat-label">Disponibilidad</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom -->
+  <div class="lp-bottom">
+    <span>© 2025 MEDISTOCK SpA</span>
+    <span>·</span>
+    <a href="#">Privacidad</a>
+    <span>·</span>
+    <a href="#">Soporte</a>
+  </div>
+</div>
+
+<!-- ========== RIGHT PANEL ========== -->
+<div class="right-panel">
+  <div class="login-box">
+
+    <div class="lb-title">
+      <h1>Iniciar sesión</h1>
+      <p>Seleccione su rol y luego ingrese sus credenciales de acceso.</p>
+    </div>
+
+    <!-- ROLE SELECTOR -->
+    <span class="role-label">¿Con qué perfil ingresa?</span>
+    <div class="role-grid-2" id="roleGrid">
+
+      <button class="role-btn active" data-role="paciente"
+        data-name="Soy Paciente"
+        data-icon="🛏️"
+        data-desc="Compra de insumos para hospitalización domiciliaria. Pago con Webpay Plus y despacho a domicilio."
+        data-dest="catalogo.html"
+        onclick="selectRole(this)">
+        <span class="rb-check">✓</span>
+        <span class="rb-icon">🛏️</span>
+        <span class="rb-name">Soy Paciente</span>
+        <span class="rb-sub">Hospitalización domiciliaria</span>
+      </button>
+
+      <button class="role-btn" data-role="empresa"
+        data-name="Soy Empresa / Institución"
+        data-icon="🏥"
+        data-desc="Acceso al portal B2B: catálogo institucional, cotizaciones, historial de pedidos y facturación."
+        data-dest="catalogo.html"
+        onclick="selectRole(this)">
+        <span class="rb-check">✓</span>
+        <span class="rb-icon">🏥</span>
+        <span class="rb-name">Soy Empresa / Institución</span>
+        <span class="rb-sub">Portal B2B · Clínicas y hospitales</span>
+      </button>
+
+    </div>
+
+    <!-- Role info box -->
+    <div class="role-info-box" id="roleInfoBox">
+      <div class="rib-icon rib-paciente" id="ribIcon">🛏️</div>
+      <div class="rib-text">
+        <strong id="ribName">Soy Paciente</strong>
+        <span id="ribDesc">Compra de insumos para hospitalización domiciliaria. Pago con Webpay Plus y despacho a domicilio.</span>
+      </div>
+    </div>
+
+    <div class="form-divider" style="margin-top:24px"><span>Credenciales de acceso</span></div>
+
+    <!-- FORM -->
+    <div class="form-group">
+      <label for="email">Correo electrónico</label>
+      <div class="input-wrap">
+        <span class="input-icon">✉️</span>
+        <input type="email" id="email" class="form-input" placeholder="usuario@medistock.cl" autocomplete="email"/>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="password">
+        Contraseña
+        <a href="#">¿Olvidaste la tuya?</a>
+      </label>
+      <div class="input-wrap">
+        <span class="input-icon">🔒</span>
+        <input type="password" id="password" class="form-input" placeholder="••••••••" autocomplete="current-password"/>
+        <button class="toggle-pw" type="button" id="togglePw" title="Ver contraseña">👁</button>
+      </div>
+    </div>
+
+    <label class="form-remember">
+      <input type="checkbox" checked/> Recordar sesión en este dispositivo
+    </label>
+
+    <button class="btn-submit" id="submitBtn" onclick="handleLogin()">
+      <span>Ingresar como</span>
+      <span class="btn-role-badge" id="btnRoleBadge">🛏️ Paciente</span>
+      <span>→</span>
+    </button>
+
+    <div class="register-row">
+      ¿Aún no tiene cuenta? <a href="registro.html">Solicitar acceso</a>
+      &nbsp;·&nbsp;
+      <a href="inicio.html">← Volver al inicio</a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ---- Role data ----
+  const roleColors = {
+    clinica:   'rib-clinica',
+    paciente:  'rib-paciente',
+    ejecutivo: 'rib-ejecutivo',
+    logistica: 'rib-logistica',
+    finanzas:  'rib-finanzas',
+    admin:     'rib-admin'
+  };
+
+  let currentRole = 'paciente';
+  let currentDest = 'catalogo.html';
+
+  function selectRole(btn) {
+    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const role  = btn.dataset.role;
+    const name  = btn.dataset.name;
+    const icon  = btn.dataset.icon;
+    const desc  = btn.dataset.desc;
+    const dest  = btn.dataset.dest;
+
+    currentRole = role;
+    currentDest = dest;
+
+    // Update info box
+    const ribIcon = document.getElementById('ribIcon');
+    ribIcon.textContent = icon;
+    // Remove all color classes and apply new one
+    Object.values(roleColors).forEach(c => ribIcon.classList.remove(c));
+    ribIcon.classList.add(roleColors[role]);
+
+    document.getElementById('ribName').textContent = name;
+    document.getElementById('ribDesc').textContent = desc;
+
+
+    // Re-render info box (trigger animation)
+    const box = document.getElementById('roleInfoBox');
+    box.style.animation = 'none';
+    box.offsetHeight; // reflow
+    box.style.animation = 'fadeIn .25s ease';
+
+    // Update button badge
+    document.getElementById('btnRoleBadge').textContent = icon + ' ' + name.split('/')[0].trim();
+  }
+
+  // ---- Toggle password ----
+  document.getElementById('togglePw').addEventListener('click', function() {
+    const inp = document.getElementById('password');
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      this.textContent = '🙈';
+    } else {
+      inp.type = 'password';
+      this.textContent = '👁';
+    }
+  });
+
+  // ---- Handle login ----
+  async function handleLogin() {
+    const email = document.getElementById('email').value.trim();
+    const pass  = document.getElementById('password').value;
+    const btn   = document.getElementById('submitBtn');
+
+    if (!email) { shake(document.getElementById('email')); return; }
+    if (!pass)  { shake(document.getElementById('password')); return; }
+
+    btn.style.opacity = '.75';
+    btn.style.pointerEvents = 'none';
+    btn.querySelector('.btn-role-badge').textContent = '⏳ Verificando...';
+
+    const resultado = await AuthAPI.login(email, pass);
+
+    if (resultado.ok) {
+      const user = resultado.data.usuario;
+      const dashMap = {
+        clinica:'dashboard-clinica.html', paciente:'dashboard-clinica.html',
+        ejecutivo:'dashboard-ejecutivo.html', logistica:'dashboard-logistica.html',
+        finanzas:'dashboard-finanzas.html', admin:'dashboard-admin.html'
+      };
+      window.location.href = dashMap[user.rol] || 'catalogo.html';
+    } else {
+      btn.style.opacity = '1';
+      btn.style.pointerEvents = '';
+      btn.querySelector('.btn-role-badge').textContent = 'Ingresar →';
+      const errores = resultado.data?.errores || {};
+      const msg = errores.non_field_errors?.[0] || Object.values(errores).flat()[0] || 'Correo o contraseña incorrectos';
+      // Mostrar error en pantalla
+      let errEl = document.getElementById('loginError');
+      if (!errEl) {
+        errEl = document.createElement('div');
+        errEl.id = 'loginError';
+        errEl.style.cssText = 'background:#FEE2E2;color:#DC2626;padding:10px 14px;border-radius:8px;font-size:13.5px;font-weight:500;margin-top:10px;text-align:center;';
+        document.getElementById('submitBtn').parentNode.insertBefore(errEl, document.getElementById('submitBtn').nextSibling);
+      }
+      errEl.textContent = msg;
+      shake(document.getElementById('email'));
+    }
+  }
+
+  // Shake animation for invalid inputs
+  function shake(el) {
+    el.style.borderColor = '#EF4444';
+    el.style.animation = 'none';
+    el.offsetHeight;
+    el.style.animation = 'shake .4s ease';
+    setTimeout(() => {
+      el.style.borderColor = '';
+      el.style.animation = '';
+    }, 800);
+  }
+
+  // Enter key submit
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleLogin();
+  });
+</script>
+
+<style>
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%,60%  { transform: translateX(-6px); }
+    40%,80%  { transform: translateX(6px); }
+  }
+</style>
+<script src="api.js"></script>
+</body>
+</html>

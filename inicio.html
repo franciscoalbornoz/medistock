@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MEDISTOCK — Distribuidora de Insumos Clínicos</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet"/>
+  <style>
+    /* ===== RESET & VARIABLES ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:      #0B2140;
+      --navy-mid:  #133060;
+      --navy-light:#1A4080;
+      --teal:      #0D7C8C;
+      --teal-light:#14A8BC;
+      --teal-pale: #E3F6F9;
+      --amber:     #D4890A;
+      --amber-light:#F5A623;
+      --white:     #FFFFFF;
+      --off-white: #F7FAFC;
+      --grey-1:    #EEF2F7;
+      --grey-2:    #C8D4E3;
+      --grey-3:    #8CA0B8;
+      --text:      #1A2B42;
+      --text-soft: #4A637A;
+      --shadow-sm: 0 2px 8px rgba(11,33,64,.10);
+      --shadow-md: 0 8px 28px rgba(11,33,64,.14);
+      --shadow-lg: 0 20px 60px rgba(11,33,64,.18);
+      --radius:    12px;
+      --transition: .3s cubic-bezier(.25,.8,.25,1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      background: var(--white);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ===== UTILITY ===== */
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--teal-pale); color: var(--teal);
+      font-size: 11px; font-weight: 600; letter-spacing: .08em;
+      text-transform: uppercase; padding: 5px 12px; border-radius: 20px;
+      border: 1px solid rgba(13,124,140,.20);
+    }
+    .badge::before { content:''; width:6px; height:6px; background:var(--teal); border-radius:50%; }
+
+    /* ===== TOPBAR ===== */
+    .topbar {
+      background: var(--navy);
+      color: var(--grey-2);
+      font-size: 12.5px;
+      padding: 8px 0;
+    }
+    .topbar .container {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .topbar a { color: var(--grey-2); text-decoration: none; transition: color var(--transition); }
+    .topbar a:hover { color: var(--teal-light); }
+    .topbar-left, .topbar-right { display: flex; gap: 20px; align-items: center; }
+    .topbar-divider { color: var(--navy-light); }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      position: sticky; top: 0; z-index: 1000;
+      background: var(--white);
+      border-bottom: 1px solid var(--grey-1);
+      box-shadow: var(--shadow-sm);
+    }
+    .navbar .container {
+      display: flex; align-items: center;
+      gap: 24px; height: 72px;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; flex-shrink: 0;
+    }
+    .logo-icon {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, var(--navy), var(--teal));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-icon svg { width: 24px; height: 24px; fill: white; }
+    .logo-text { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--navy); line-height: 1; }
+    .logo-text span { color: var(--teal); }
+    .logo-sub { font-size: 10px; font-weight: 500; color: var(--grey-3); letter-spacing: .08em; text-transform: uppercase; }
+
+    .nav-links {
+      display: flex; align-items: center; gap: 2px;
+      list-style: none; margin-left: 20px; flex: 1;
+    }
+    .nav-links a {
+      font-size: 14px; font-weight: 500; color: var(--text-soft);
+      text-decoration: none; padding: 8px 14px; border-radius: 8px;
+      transition: all var(--transition); white-space: nowrap;
+    }
+    .nav-links a:hover { background: var(--grey-1); color: var(--navy); }
+    .nav-links a.active { color: var(--teal); background: var(--teal-pale); }
+
+    .nav-dropdown { position: relative; }
+    .nav-dropdown > a::after { content: ' ▾'; font-size: 10px; opacity: .6; }
+    .dropdown-menu {
+      display: none; position: absolute; top: calc(100% + 8px); left: 0;
+      background: var(--white); border: 1px solid var(--grey-1);
+      border-radius: var(--radius); box-shadow: var(--shadow-md);
+      min-width: 200px; padding: 8px; z-index: 999;
+    }
+    .nav-dropdown:hover .dropdown-menu { display: block; }
+    .dropdown-menu a {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 13.5px; color: var(--text-soft);
+      padding: 9px 14px; border-radius: 7px;
+      transition: all var(--transition); text-decoration: none;
+    }
+    .dropdown-menu a:hover { background: var(--teal-pale); color: var(--teal); }
+    .dropdown-menu a .dm-icon { font-size: 16px; }
+
+    .nav-actions {
+      display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+      cursor: pointer; border: none; border-radius: 9px;
+      text-decoration: none; transition: all var(--transition); white-space: nowrap;
+    }
+    .btn-outline {
+      padding: 9px 18px;
+      background: transparent;
+      border: 1.5px solid var(--grey-2);
+      color: var(--text-soft);
+    }
+    .btn-outline:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-pale); }
+    .btn-primary {
+      padding: 9px 22px;
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      color: var(--white);
+      box-shadow: 0 4px 14px rgba(11,33,64,.25);
+    }
+    .btn-primary:hover { background: linear-gradient(135deg, var(--navy-light), var(--teal)); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(11,33,64,.30); }
+
+    .cart-btn {
+      position: relative; padding: 9px 12px;
+      background: var(--grey-1); border-radius: 9px; cursor: pointer;
+      border: none; color: var(--text-soft); font-size: 20px;
+      transition: all var(--transition);
+    }
+    .cart-btn:hover { background: var(--teal-pale); color: var(--teal); }
+    .cart-badge {
+      position: absolute; top: 4px; right: 4px;
+      background: var(--amber); color: white;
+      font-size: 10px; font-weight: 700;
+      width: 16px; height: 16px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 50%, var(--teal) 100%);
+      min-height: 620px;
+      display: flex; align-items: center;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(ellipse 60% 80% at 70% 50%, rgba(13,124,140,.35) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 90% 10%, rgba(20,168,188,.20) 0%, transparent 50%);
+    }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 50px 50px;
+    }
+    .hero-cross {
+      position: absolute; right: 8%; top: 50%; transform: translateY(-50%);
+      width: 280px; height: 280px; opacity: .06;
+    }
+    .hero-cross::before, .hero-cross::after {
+      content: ''; position: absolute; background: white; border-radius: 6px;
+    }
+    .hero-cross::before { width: 100%; height: 30%; top: 35%; left: 0; }
+    .hero-cross::after  { height: 100%; width: 30%; left: 35%; top: 0; }
+
+    .hero .container {
+      position: relative; z-index: 2;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+    }
+    .hero-label {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(255,255,255,.12); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,.20);
+      color: var(--teal-light); font-size: 11.5px; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase;
+      padding: 6px 14px; border-radius: 20px; margin-bottom: 20px;
+    }
+    .hero-label::before { content:'●'; font-size: 8px; animation: blink 1.5s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    .hero h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(32px, 4vw, 54px);
+      line-height: 1.12; color: var(--white);
+      margin-bottom: 18px;
+    }
+    .hero h1 em { font-style: italic; color: var(--teal-light); }
+    .hero p {
+      font-size: 17px; color: rgba(255,255,255,.72);
+      max-width: 480px; line-height: 1.7; margin-bottom: 32px;
+    }
+    .hero-ctas { display: flex; gap: 14px; flex-wrap: wrap; }
+    .btn-hero {
+      padding: 14px 28px;
+      background: var(--white);
+      color: var(--navy);
+      font-size: 15px; font-weight: 700;
+      border-radius: 10px;
+      box-shadow: 0 6px 24px rgba(0,0,0,.20);
+      transition: all var(--transition);
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-hero:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(0,0,0,.28); }
+    .btn-hero-outline {
+      padding: 13px 26px;
+      background: transparent;
+      border: 2px solid rgba(255,255,255,.40);
+      color: var(--white);
+      font-size: 15px; font-weight: 600;
+      border-radius: 10px;
+      transition: all var(--transition);
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-hero-outline:hover { border-color: rgba(255,255,255,.80); background: rgba(255,255,255,.08); }
+
+    .hero-stats {
+      display: flex; gap: 28px; margin-top: 44px;
+      padding-top: 32px; border-top: 1px solid rgba(255,255,255,.15);
+    }
+    .stat { }
+    .stat-number {
+      font-family: 'DM Serif Display', serif;
+      font-size: 30px; color: var(--white); line-height: 1;
+    }
+    .stat-label { font-size: 12.5px; color: rgba(255,255,255,.55); margin-top: 4px; }
+
+    /* Hero right — product cards floating */
+    .hero-visual { position: relative; height: 460px; }
+    .hero-card {
+      position: absolute; background: rgba(255,255,255,.96);
+      backdrop-filter: blur(20px); border-radius: 16px;
+      box-shadow: 0 16px 48px rgba(0,0,0,.25);
+      overflow: hidden;
+      animation: float var(--d,4s) ease-in-out infinite alternate;
+      animation-delay: var(--delay,0s);
+    }
+    @keyframes float { from{transform:translateY(0)} to{transform:translateY(-12px)} }
+
+    .hcard-main {
+      width: 240px; right: 20px; top: 20px;
+      --d:4.2s; --delay:0s;
+    }
+    .hcard-main .hcard-img {
+      height: 130px; background: linear-gradient(135deg, #E3F6F9, #B8EBF0);
+      display: flex; align-items: center; justify-content: center; font-size: 52px;
+    }
+    .hcard-body { padding: 14px; }
+    .hcard-cat { font-size: 10.5px; color: var(--teal); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+    .hcard-name { font-size: 14px; font-weight: 600; color: var(--navy); margin: 4px 0; }
+    .hcard-price { font-size: 18px; font-weight: 700; color: var(--amber); }
+    .hcard-price span { font-size: 12px; font-weight: 400; color: var(--text-soft); }
+    .hcard-add {
+      display: flex; align-items: center; justify-content: center;
+      margin-top: 10px; padding: 8px;
+      background: var(--navy); color: white;
+      border-radius: 8px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: background var(--transition);
+    }
+    .hcard-add:hover { background: var(--teal); }
+
+    .hcard-small {
+      width: 180px; left: 10px; top: 60px;
+      --d:3.8s; --delay:.5s;
+      padding: 14px;
+    }
+    .hcard-small .hs-icon { font-size: 36px; margin-bottom: 8px; }
+    .hcard-small .hs-name { font-size: 13px; font-weight: 600; color: var(--navy); }
+    .hcard-small .hs-stock { font-size: 11.5px; color: var(--teal); font-weight: 500; margin-top: 4px; }
+    .hs-bar { height: 4px; background: var(--grey-1); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+    .hs-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--teal), var(--teal-light)); }
+
+    .hcard-alert {
+      width: 210px; left: 30px; bottom: 40px;
+      --d:4.5s; --delay:1s;
+      padding: 14px; display: flex; gap: 12px; align-items: flex-start;
+    }
+    .hcard-alert .alert-icon {
+      width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
+      background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .ha-title { font-size: 12.5px; font-weight: 600; color: var(--navy); }
+    .ha-msg { font-size: 11.5px; color: var(--text-soft); margin-top: 3px; }
+
+    .hcard-track {
+      width: 200px; right: 30px; bottom: 60px;
+      --d:5s; --delay:.3s;
+      padding: 14px;
+    }
+    .track-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .track-title { font-size: 12.5px; font-weight: 600; color: var(--navy); }
+    .track-badge { font-size: 10px; background: #E8F5E9; color: #2E7D32; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+    .track-steps { display: flex; flex-direction: column; gap: 8px; }
+    .track-step { display: flex; align-items: center; gap: 8px; font-size: 11.5px; }
+    .ts-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .ts-dot.done { background: var(--teal); }
+    .ts-dot.active { background: var(--amber); box-shadow: 0 0 0 3px rgba(212,137,10,.2); }
+    .ts-dot.pending { background: var(--grey-2); }
+    .ts-label { color: var(--text-soft); }
+    .ts-label.done { color: var(--teal); font-weight: 500; }
+
+    /* ===== TRUST BAR ===== */
+    .trust-bar {
+      background: var(--grey-1); border-bottom: 1px solid var(--grey-2);
+      padding: 18px 0;
+    }
+    .trust-bar .container {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 20px; flex-wrap: wrap;
+    }
+    .trust-item {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 13.5px; font-weight: 500; color: var(--text-soft);
+    }
+    .trust-item .ti-icon {
+      width: 36px; height: 36px;
+      background: white; border-radius: 9px;
+      border: 1px solid var(--grey-2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+
+    /* ===== SECTION SHARED ===== */
+    section { padding: 80px 0; }
+    .section-head { margin-bottom: 52px; }
+    .section-head h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(28px, 3vw, 40px);
+      color: var(--navy); line-height: 1.18; margin-top: 12px;
+    }
+    .section-head p { font-size: 16px; color: var(--text-soft); max-width: 540px; margin-top: 10px; line-height: 1.65; }
+
+    /* ===== CATEGORIES ===== */
+    .categories { background: var(--white); }
+    .cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .cat-card {
+      border: 1.5px solid var(--grey-1); border-radius: var(--radius);
+      padding: 24px 20px; cursor: pointer;
+      transition: all var(--transition); text-decoration: none;
+      background: white; position: relative; overflow: hidden;
+    }
+    .cat-card::after {
+      content: ''; position: absolute;
+      bottom: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--navy), var(--teal));
+      transform: scaleX(0); transform-origin: left;
+      transition: transform var(--transition);
+    }
+    .cat-card:hover::after { transform: scaleX(1); }
+    .cat-card:hover {
+      border-color: var(--teal); box-shadow: var(--shadow-md);
+      transform: translateY(-4px);
+    }
+    .cat-emoji { font-size: 36px; display: block; margin-bottom: 14px; }
+    .cat-name { font-size: 15px; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+    .cat-count { font-size: 12.5px; color: var(--text-soft); }
+    .cat-arrow {
+      position: absolute; right: 18px; top: 50%; transform: translateY(-50%);
+      color: var(--grey-2); font-size: 20px; transition: all var(--transition);
+    }
+    .cat-card:hover .cat-arrow { color: var(--teal); right: 14px; }
+
+    /* ===== PRODUCTS ===== */
+    .products { background: var(--off-white); }
+    .products-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      flex-wrap: wrap; gap: 20px; margin-bottom: 32px;
+    }
+    .product-filters {
+      display: flex; gap: 8px; flex-wrap: wrap;
+    }
+    .filter-btn {
+      padding: 7px 16px; border-radius: 20px; border: 1.5px solid var(--grey-2);
+      background: white; font-size: 13px; font-weight: 500; color: var(--text-soft);
+      cursor: pointer; transition: all var(--transition);
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--navy); color: white; border-color: var(--navy);
+    }
+
+    .product-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .product-card {
+      background: white; border-radius: var(--radius);
+      border: 1.5px solid var(--grey-1);
+      overflow: hidden; transition: all var(--transition);
+      display: flex; flex-direction: column;
+    }
+    .product-card:hover { box-shadow: var(--shadow-md); transform: translateY(-4px); border-color: var(--grey-2); }
+
+    .prod-img {
+      height: 160px; background: var(--grey-1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 56px; position: relative;
+    }
+    .prod-img.teal-bg  { background: linear-gradient(135deg, #E3F6F9, #CCF0F5); }
+    .prod-img.blue-bg  { background: linear-gradient(135deg, #E8EEF8, #D0DCEE); }
+    .prod-img.amber-bg { background: linear-gradient(135deg, #FFF8E7, #FDEEC8); }
+    .prod-tag {
+      position: absolute; top: 10px; left: 10px;
+      font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+      padding: 3px 9px; border-radius: 4px;
+    }
+    .tag-nuevo { background: var(--navy); color: white; }
+    .tag-oferta { background: var(--amber); color: white; }
+    .tag-urgente { background: #DC2626; color: white; }
+    .tag-b2b { background: var(--teal); color: white; }
+
+    .prod-fav {
+      position: absolute; top: 10px; right: 10px;
+      width: 30px; height: 30px; background: white;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 15px; cursor: pointer; box-shadow: var(--shadow-sm);
+      border: none; transition: transform var(--transition);
+    }
+    .prod-fav:hover { transform: scale(1.15); }
+
+    .prod-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+    .prod-sku { font-size: 11px; color: var(--grey-3); font-weight: 500; letter-spacing: .06em; }
+    .prod-name { font-size: 14.5px; font-weight: 600; color: var(--navy); margin: 5px 0; line-height: 1.35; }
+    .prod-lab { font-size: 12.5px; color: var(--text-soft); margin-bottom: 12px; }
+    .prod-stock-row { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+    .stock-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .stock-dot.ok { background: #22C55E; }
+    .stock-dot.low { background: var(--amber); }
+    .stock-dot.out { background: #EF4444; }
+    .stock-text { font-size: 12px; font-weight: 500; }
+    .stock-text.ok { color: #16A34A; }
+    .stock-text.low { color: var(--amber); }
+    .stock-text.out { color: #DC2626; }
+    .stock-units { font-size: 11.5px; color: var(--grey-3); margin-left: auto; }
+
+    .prod-footer { margin-top: auto; }
+    .prod-price {
+      display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px;
+    }
+    .price-main { font-size: 20px; font-weight: 700; color: var(--navy); }
+    .price-unit { font-size: 12px; color: var(--text-soft); }
+    .price-old { font-size: 13px; color: var(--grey-3); text-decoration: line-through; }
+
+    .prod-actions { display: flex; gap: 8px; }
+    .btn-add-cart {
+      flex: 1; padding: 10px 16px;
+      background: var(--navy); color: white;
+      border: none; border-radius: 8px;
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
+      transition: all var(--transition);
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-add-cart:hover { background: var(--teal); transform: translateY(-1px); }
+    .btn-quick-view {
+      padding: 10px 12px;
+      background: var(--grey-1); color: var(--text-soft);
+      border: none; border-radius: 8px; cursor: pointer;
+      font-size: 16px; transition: all var(--transition);
+    }
+    .btn-quick-view:hover { background: var(--teal-pale); color: var(--teal); }
+
+    /* ===== B2B / B2C SPLIT ===== */
+    .segment { background: var(--white); }
+    .segment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .segment-card {
+      border-radius: 20px; overflow: hidden;
+      position: relative; padding: 48px 40px;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      min-height: 380px;
+    }
+    .seg-b2b {
+      background: linear-gradient(145deg, var(--navy) 0%, var(--navy-mid) 60%, var(--teal) 100%);
+    }
+    .seg-b2c {
+      background: linear-gradient(145deg, #1A4080 0%, var(--teal) 100%);
+    }
+    .seg-bg-pattern {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image: radial-gradient(circle at 80% 20%, rgba(255,255,255,.08) 0%, transparent 50%);
+    }
+    .seg-icon {
+      position: absolute; right: -20px; top: -20px;
+      font-size: 130px; opacity: .06; line-height: 1;
+      pointer-events: none;
+    }
+    .seg-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,.15); backdrop-filter: blur(10px);
+      color: white; font-size: 11px; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase;
+      padding: 5px 12px; border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.25);
+      margin-bottom: 16px; width: fit-content;
+    }
+    .segment-card h3 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 30px; color: white; line-height: 1.2;
+      margin-bottom: 12px; position: relative; z-index: 1;
+    }
+    .segment-card p { font-size: 15px; color: rgba(255,255,255,.70); line-height: 1.6; margin-bottom: 24px; max-width: 380px; }
+    .seg-features { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+    .seg-feature {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 13px; color: rgba(255,255,255,.80);
+    }
+    .seg-feature::before { content:'✓'; width: 18px; height: 18px; background: rgba(255,255,255,.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: white; flex-shrink: 0; }
+    .btn-seg {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 26px; border-radius: 10px;
+      font-size: 14.5px; font-weight: 700;
+      text-decoration: none; cursor: pointer; border: none;
+      transition: all var(--transition); width: fit-content;
+    }
+    .btn-seg-white { background: white; color: var(--navy); }
+    .btn-seg-white:hover { background: var(--teal-pale); color: var(--teal); transform: translateY(-2px); }
+    .btn-seg-border { background: transparent; border: 2px solid rgba(255,255,255,.5); color: white; }
+    .btn-seg-border:hover { border-color: white; background: rgba(255,255,255,.1); }
+
+    /* ===== FEATURED / URGENT ===== */
+    .urgent { background: var(--off-white); }
+    .urgent-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      flex-wrap: wrap; gap: 20px; margin-bottom: 32px;
+    }
+    .urgent-list { display: flex; flex-direction: column; gap: 12px; }
+    .urgent-item {
+      background: white; border-radius: var(--radius);
+      border: 1.5px solid var(--grey-1);
+      padding: 18px 20px;
+      display: flex; align-items: center; gap: 20px;
+      transition: all var(--transition);
+    }
+    .urgent-item:hover { box-shadow: var(--shadow-md); border-color: var(--teal); transform: translateX(4px); }
+    .ui-img { width: 64px; height: 64px; border-radius: 10px; background: var(--grey-1); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+    .ui-info { flex: 1; }
+    .ui-cat { font-size: 11px; color: var(--teal); font-weight: 600; text-transform: uppercase; letter-spacing: .07em; }
+    .ui-name { font-size: 15px; font-weight: 600; color: var(--navy); margin: 3px 0; }
+    .ui-meta { font-size: 12.5px; color: var(--text-soft); }
+    .ui-stock { text-align: right; }
+    .ui-price { font-size: 18px; font-weight: 700; color: var(--navy); }
+    .ui-avail {
+      font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 5px; margin-top: 4px; text-align: center;
+    }
+    .avail-ok  { background: #DCFCE7; color: #166534; }
+    .avail-low { background: #FEF3C7; color: #92400E; }
+    .ui-btn {
+      padding: 9px 18px; background: var(--navy); color: white;
+      border: none; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: all var(--transition);
+    }
+    .ui-btn:hover { background: var(--teal); transform: translateY(-1px); }
+
+    /* ===== HOW IT WORKS ===== */
+    .how { background: var(--white); }
+    .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; position: relative; }
+    .steps-grid::before {
+      content: ''; position: absolute;
+      top: 28px; left: 12.5%; right: 12.5%; height: 2px;
+      background: linear-gradient(90deg, var(--teal) 0%, var(--navy) 100%);
+      z-index: 0;
+    }
+    .step-card {
+      text-align: center; padding: 32px 20px 28px;
+      background: var(--off-white); border-radius: 16px;
+      border: 1.5px solid var(--grey-1);
+      position: relative; z-index: 1;
+    }
+    .step-num {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--navy), var(--teal));
+      color: white; font-family: 'DM Serif Display', serif;
+      font-size: 22px; display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 18px; box-shadow: 0 6px 18px rgba(11,33,64,.25);
+    }
+    .step-card h4 { font-size: 15px; font-weight: 600; color: var(--navy); margin-bottom: 8px; }
+    .step-card p { font-size: 13.5px; color: var(--text-soft); line-height: 1.6; }
+
+    /* ===== PARTNERS / CLIENTS ===== */
+    .partners { background: var(--off-white); padding: 60px 0; }
+    .partners .section-head { text-align: center; }
+    .partners .section-head p { margin: 10px auto 0; }
+    .partners-row {
+      display: flex; justify-content: center; gap: 16px;
+      flex-wrap: wrap; margin-top: 36px;
+    }
+    .partner-chip {
+      padding: 12px 22px; background: white;
+      border: 1.5px solid var(--grey-1); border-radius: 10px;
+      font-size: 14px; font-weight: 600; color: var(--grey-3);
+      transition: all var(--transition); cursor: default;
+    }
+    .partner-chip:hover { color: var(--navy); border-color: var(--grey-2); box-shadow: var(--shadow-sm); }
+
+    /* ===== NEWSLETTER / CTA BANNER ===== */
+    .cta-banner {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--teal) 100%);
+      padding: 70px 0;
+    }
+    .cta-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 40px; flex-wrap: wrap;
+    }
+    .cta-text h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 34px; color: white; margin-bottom: 10px;
+    }
+    .cta-text p { font-size: 16px; color: rgba(255,255,255,.70); max-width: 460px; }
+    .cta-form { display: flex; gap: 10px; flex-wrap: wrap; }
+    .cta-input {
+      padding: 13px 20px; border-radius: 9px; border: 2px solid rgba(255,255,255,.25);
+      background: rgba(255,255,255,.10); color: white; font-size: 14.5px;
+      min-width: 280px; outline: none; transition: border-color var(--transition);
+      font-family: 'DM Sans', sans-serif;
+    }
+    .cta-input::placeholder { color: rgba(255,255,255,.45); }
+    .cta-input:focus { border-color: rgba(255,255,255,.60); }
+    .btn-cta {
+      padding: 13px 26px; background: white; color: var(--navy);
+      border: none; border-radius: 9px; font-size: 14.5px; font-weight: 700;
+      cursor: pointer; transition: all var(--transition);
+    }
+    .btn-cta:hover { background: var(--teal-pale); transform: translateY(-1px); }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--navy); color: rgba(255,255,255,.65);
+      padding: 64px 0 28px;
+    }
+    .footer-grid {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px; margin-bottom: 52px;
+    }
+    .footer-brand .logo { margin-bottom: 16px; }
+    .footer-brand .logo-text { color: white; }
+    .footer-brand p { font-size: 14px; line-height: 1.65; max-width: 280px; }
+    .footer-social { display: flex; gap: 10px; margin-top: 20px; }
+    .social-btn {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,.08); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; color: rgba(255,255,255,.60);
+      text-decoration: none; transition: all var(--transition);
+    }
+    .social-btn:hover { background: var(--teal); color: white; transform: translateY(-2px); }
+
+    .footer-col h5 { font-size: 13px; font-weight: 700; color: white; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 18px; }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: 11px; }
+    .footer-col ul li a { font-size: 14px; color: rgba(255,255,255,.55); text-decoration: none; transition: color var(--transition); }
+    .footer-col ul li a:hover { color: var(--teal-light); }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,.10);
+      padding-top: 24px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .footer-bottom p { font-size: 13px; }
+    .footer-payments { display: flex; gap: 8px; align-items: center; }
+    .payment-badge {
+      background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.15);
+      border-radius: 6px; padding: 5px 10px;
+      font-size: 12px; font-weight: 600; color: rgba(255,255,255,.60);
+    }
+
+    /* ===== SCROLL TO TOP ===== */
+    .scroll-top {
+      position: fixed; bottom: 28px; right: 28px;
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--navy); color: white; border: none;
+      font-size: 20px; cursor: pointer; z-index: 900;
+      box-shadow: var(--shadow-md); display: flex; align-items: center; justify-content: center;
+      transition: all var(--transition);
+    }
+    .scroll-top:hover { background: var(--teal); transform: translateY(-2px); }
+
+    /* ===== ANNOUNCEMENTS BAR ===== */
+    .announce-bar {
+      background: var(--amber); color: var(--navy);
+      text-align: center; padding: 10px 16px;
+      font-size: 13.5px; font-weight: 600;
+    }
+    .announce-bar a { color: var(--navy); text-decoration: underline; }
+
+    /* ===== MODAL OVERLAY (Login) ===== */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 2000;
+      background: rgba(11,33,64,.55); backdrop-filter: blur(8px);
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: white; border-radius: 20px;
+      width: 100%; max-width: 480px; margin: 20px;
+      box-shadow: var(--shadow-lg); overflow: hidden;
+      animation: modal-in .3s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes modal-in { from{opacity:0;transform:scale(.9)} to{opacity:1;transform:scale(1)} }
+    .modal-header {
+      background: linear-gradient(135deg, var(--navy), var(--teal));
+      padding: 32px; text-align: center;
+    }
+    .modal-header h3 { font-family: 'DM Serif Display', serif; font-size: 26px; color: white; }
+    .modal-header p { font-size: 14px; color: rgba(255,255,255,.70); margin-top: 6px; }
+    .modal-body { padding: 32px; }
+    .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+    .role-btn {
+      padding: 14px 12px; border: 2px solid var(--grey-1);
+      border-radius: 12px; cursor: pointer; background: white;
+      text-align: center; transition: all var(--transition);
+    }
+    .role-btn:hover { border-color: var(--teal); background: var(--teal-pale); }
+    .role-btn.selected { border-color: var(--navy); background: linear-gradient(135deg, rgba(11,33,64,.06), rgba(13,124,140,.06)); }
+    .role-icon { font-size: 26px; display: block; margin-bottom: 7px; }
+    .role-name { font-size: 12.5px; font-weight: 600; color: var(--navy); }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text-soft); margin-bottom: 7px; }
+    .form-input {
+      width: 100%; padding: 11px 16px; border: 1.5px solid var(--grey-2);
+      border-radius: 9px; font-size: 14px; color: var(--text);
+      outline: none; transition: border-color var(--transition);
+      font-family: 'DM Sans', sans-serif;
+    }
+    .form-input:focus { border-color: var(--teal); }
+    .btn-login {
+      width: 100%; padding: 13px;
+      background: linear-gradient(135deg, var(--navy), var(--teal));
+      color: white; border: none; border-radius: 10px;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: all var(--transition); margin-top: 4px;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .btn-login:hover { opacity: .92; transform: translateY(-1px); }
+    .modal-footer { padding: 0 32px 28px; text-align: center; font-size: 13.5px; color: var(--text-soft); }
+    .modal-footer a { color: var(--teal); font-weight: 600; text-decoration: none; }
+    .modal-close {
+      position: absolute; top: 16px; right: 16px;
+      width: 32px; height: 32px; border: none; background: rgba(255,255,255,.2);
+      border-radius: 50%; color: white; font-size: 18px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background var(--transition);
+    }
+    .modal-close:hover { background: rgba(255,255,255,.35); }
+    .modal-header { position: relative; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1024px) {
+      .cat-grid { grid-template-columns: repeat(2, 1fr); }
+      .product-grid { grid-template-columns: repeat(2, 1fr); }
+      .steps-grid { grid-template-columns: repeat(2, 1fr); }
+      .steps-grid::before { display: none; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      .hero .container { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+      .segment-grid { grid-template-columns: 1fr; }
+      .topbar { display: none; }
+      .nav-links { display: none; }
+      .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ANNOUNCEMENT BAR -->
+<div class="announce-bar">
+  🚚 Despacho express en la Región Metropolitana en menos de 4 horas para instituciones registradas. <a href="#">Conoce más →</a>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="container">
+    <div class="topbar-left">
+      <span>📍 Providencia, Santiago · 3 centros RM · 2 centros Sur</span>
+      <span class="topbar-divider">|</span>
+      <a href="#">📞 +56 2 2345 6789</a>
+      <a href="#">✉ <span class="__cf_email__" data-cfemail="4e382b203a2f3d0e232b2a273d3a212d25602d22">[email&#160;protected]</span></a>
+    </div>
+    <div class="topbar-right">
+      <a href="#">Rastrear pedido</a>
+      <span class="topbar-divider">|</span>
+      <a href="#">Lunes – Viernes 8:00–20:00</a>
+      <span class="topbar-divider">|</span>
+      <a href="#">Portal B2B</a>
+    </div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="container">
+    <a href="inicio.html" class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M11 3H13V8H18V10H13V22H11V10H6V8H11V3Z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-text">MEDI<span>STOCK</span></div>
+        <div class="logo-sub">Insumos &amp; Equipamiento Clínico</div>
+      </div>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="inicio.html" class="active">Inicio</a></li>
+      <li class="nav-dropdown">
+        <a href="catalogo.html">Catálogo</a>
+        <div class="dropdown-menu">
+          <a href="#"><span class="dm-icon">💉</span> Descartables</a>
+          <a href="#"><span class="dm-icon">🏥</span> Equipamiento Clínico</a>
+          <a href="#"><span class="dm-icon">🩺</span> Diagnóstico</a>
+          <a href="#"><span class="dm-icon">🧤</span> Protección Personal</a>
+          <a href="#"><span class="dm-icon">💊</span> Farmacología Básica</a>
+          <a href="#"><span class="dm-icon">📦</span> Insumos de Bodega</a>
+        </div>
+      </li>
+      <li><a href="#rastreo">Rastrear Pedido</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <button class="cart-btn" onclick="location.href='catalogo.html'" title="Ver carrito" id="navCartBtn">
+        🛒
+        <span class="cart-badge" id="navCartBadge" style="display:none">0</span>
+      </button>
+      <div id="navAuthArea">
+        <a href="login.html" class="btn btn-outline" id="btnLogin">Iniciar Sesión</a>
+        <a href="#" class="btn btn-primary" onclick="openModal(); return false;" id="btnPortal">Portal Clínica</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-cross"></div>
+
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-label">Stock actualizado en tiempo real</div>
+      <h1>El suministro clínico<br/><em>que no puede esperar</em></h1>
+      <p>Abastecemos a clínicas, hospitales y pacientes domiciliarios con insumos críticos. Catálogo en tiempo real, despacho express en la RM y trazabilidad completa.</p>
+      <div class="hero-ctas">
+        <a href="catalogo.html" class="btn-hero">Ver Catálogo →</a>
+        <a href="http://localhost/phpmyadmin/" target="_blank" class="btn-hero-outline">Acceso Institucional</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-number">+4.200</div>
+          <div class="stat-label">SKUs en stock</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">5</div>
+          <div class="stat-label">Centros distribución</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">98.4%</div>
+          <div class="stat-label">Tasa de entrega</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">&lt;4h</div>
+          <div class="stat-label">Despacho RM express</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Cards -->
+    <div class="hero-visual">
+      <!-- Main product card -->
+      <div class="hero-card hcard-main">
+        <div class="hcard-img teal-bg">🩺</div>
+        <div class="hcard-body">
+          <div class="hcard-cat">Monitor de Signos</div>
+          <div class="hcard-name">OMRON HEM-7322</div>
+          <div class="hcard-price">$189.990 <span>c/u + IVA</span></div>
+          <div class="hcard-add">+ Agregar al carrito</div>
+        </div>
+      </div>
+      <!-- Small stock card -->
+      <div class="hero-card hcard-small">
+        <div class="hs-icon">🩸</div>
+        <div class="hs-name">Jeringas 5mL c/aguja</div>
+        <div class="hs-stock">✓ Stock: 12.400 uds</div>
+        <div class="hs-bar"><div class="hs-fill" style="width:82%"></div></div>
+      </div>
+      <!-- Alert card -->
+      <div class="hero-card hcard-alert">
+        <div class="alert-icon">⚠️</div>
+        <div>
+          <div class="ha-title">Stock bajo — Alerta</div>
+          <div class="ha-msg">Guantes Nitrilo T/M: 320 unidades restantes</div>
+        </div>
+      </div>
+      <!-- Tracking card -->
+      <div class="hero-card hcard-track">
+        <div class="track-header">
+          <span class="track-title">Pedido #MS-8821</span>
+          <span class="track-badge">En camino</span>
+        </div>
+        <div class="track-steps">
+          <div class="track-step"><span class="ts-dot done"></span><span class="ts-label done">Confirmado</span></div>
+          <div class="track-step"><span class="ts-dot done"></span><span class="ts-label done">Preparado</span></div>
+          <div class="track-step"><span class="ts-dot active"></span><span class="ts-label" style="color:var(--amber);font-weight:600">En despacho</span></div>
+          <div class="track-step"><span class="ts-dot pending"></span><span class="ts-label">Entregado</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="container">
+    <div class="trust-item">
+      <div class="ti-icon">🔒</div>
+      Pago seguro con Webpay Plus
+    </div>
+    <div class="trust-item">
+      <div class="ti-icon">📦</div>
+      Control lote y caducidad
+    </div>
+    <div class="trust-item">
+      <div class="ti-icon">🚚</div>
+      Trazabilidad Shippo integrada
+    </div>
+    <div class="trust-item">
+      <div class="ti-icon">🏥</div>
+      Certificado ISP Chile
+    </div>
+    <div class="trust-item">
+      <div class="ti-icon">📊</div>
+      API para integración ERP
+    </div>
+  </div>
+</div>
+
+
+
+<!-- B2B / B2C SEGMENT -->
+<section class="segment">
+  <div class="container">
+    <div class="segment-grid">
+      <!-- B2B Card -->
+      <div class="segment-card seg-b2b">
+        <div class="seg-bg-pattern"></div>
+        <div class="seg-icon">🏥</div>
+        <div class="seg-badge">Para Instituciones · B2B</div>
+        <h3>Portal de Compras<br/>Institucionales</h3>
+        <p>Acceso a cotizaciones masivas, facturación electrónica, historial de pedidos y stock reservado para su clínica.</p>
+        <div class="seg-features">
+          <div class="seg-feature">Precios por volumen</div>
+          <div class="seg-feature">Línea de crédito 60 días</div>
+          <div class="seg-feature">API REST para ERP</div>
+          <div class="seg-feature">Ejecutivo dedicado</div>
+          <div class="seg-feature">Despacho prioritario</div>
+          <div class="seg-feature">Facturas electrónicas SII</div>
+        </div>
+        <a href="login.html?role=institucion" class="btn-seg btn-seg-white">Acceder al Portal B2B →</a>
+      </div>
+      <!-- B2C Card -->
+      <div class="segment-card seg-b2c">
+        <div class="seg-bg-pattern"></div>
+        <div class="seg-icon">🛏️</div>
+        <div class="seg-badge">Para Pacientes · B2C</div>
+        <h3>Hospitalización<br/>Domiciliaria</h3>
+        <p>Todos los insumos para su recuperación en casa. Compra en línea con tarjeta, boleta electrónica y despacho a su puerta.</p>
+        <div class="seg-features">
+          <div class="seg-feature">Pago con Webpay Plus</div>
+          <div class="seg-feature">Despacho express RM</div>
+          <div class="seg-feature">Boleta electrónica</div>
+          <div class="seg-feature">Asesoría gratuita</div>
+          <div class="seg-feature">Arrendamiento de equipos</div>
+        </div>
+        <a href="catalogo.html?segmento=domicilio" class="btn-seg btn-seg-border">Comprar ahora →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- HOW IT WORKS -->
+<section class="how">
+  <div class="container">
+    <div class="section-head" style="text-align:center; margin-bottom:48px">
+      <div class="badge" style="margin:0 auto">¿Cómo funciona?</div>
+      <h2 style="margin-top:12px">De su pedido al despacho<br/>en minutos</h2>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h4>Regístrese o ingrese</h4>
+        <p>Cree su cuenta como institución o paciente. Acceda con sus credenciales y vea precios diferenciados.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h4>Seleccione productos</h4>
+        <p>Revise el catálogo con stock en tiempo real desde las 5 bodegas. Agregue al carrito y ajuste cantidades.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h4>Pague con seguridad</h4>
+        <p>Instituciones: factura a 30/60 días. Pacientes: Webpay Plus con tarjetas Visa, Mastercard y débito.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <h4>Rastree su pedido</h4>
+        <p>Reciba número de tracking Shippo por email y SMS. Monitoree el estado en tiempo real desde su panel.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PARTNERS -->
+<section class="partners">
+  <div class="container">
+    <div class="section-head" style="text-align:center; margin-bottom:0">
+      <div class="badge" style="margin: 0 auto">Red de clientes</div>
+      <h2 style="margin-top:12px">Instituciones que confían en MEDISTOCK</h2>
+      <p>Más de 120 clínicas y hospitales en Chile abastecidos mensualmente</p>
+    </div>
+    <div class="partners-row">
+      <div class="partner-chip">Clínica Las Condes</div>
+      <div class="partner-chip">Hospital FACH</div>
+      <div class="partner-chip">Clínica Bupa Santiago</div>
+      <div class="partner-chip">Red Salud UC</div>
+      <div class="partner-chip">Clínica Bicentenario</div>
+      <div class="partner-chip">Hospital Mutual</div>
+      <div class="partner-chip">Clínica Tabancura</div>
+      <div class="partner-chip">Hospital del Trabajador</div>
+      <div class="partner-chip">Red INDISA</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<section class="cta-banner" id="contacto">
+  <div class="container">
+    <div class="cta-inner">
+      <div class="cta-text">
+        <h2>¿Es institución?<br/>Hablemos de su cuenta</h2>
+        <p>Deje su correo y un ejecutivo de cuentas lo contactará en menos de 2 horas hábiles para configurar su portal B2B.</p>
+      </div>
+      <div class="cta-form">
+        <input type="email" class="cta-input" placeholder="correo@clinica.cl" />
+        <button class="btn-cta">Solicitar contacto →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="inicio.html" class="logo">
+          <div class="logo-icon">
+            <svg viewBox="0 0 24 24"><path d="M11 3H13V8H18V10H13V22H11V10H6V8H11V3Z" fill="white"/></svg>
+          </div>
+          <div>
+            <div class="logo-text">MEDI<span style="color:var(--teal-light)">STOCK</span></div>
+            <div class="logo-sub" style="color:rgba(255,255,255,.4)">Insumos &amp; Equipamiento Clínico</div>
+          </div>
+        </a>
+        <p>Distribuidora de insumos médicos y equipamiento clínico desde Providencia. Abastecemos a las principales redes de salud de Chile desde 2002.</p>
+        <div class="footer-social">
+          <a href="#" class="social-btn">in</a>
+          <a href="#" class="social-btn">f</a>
+          <a href="#" class="social-btn">tw</a>
+          <a href="#" class="social-btn">@</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5>Empresa</h5>
+        <ul>
+          <li><a href="#">Quiénes somos</a></li>
+          <li><a href="#">Certificaciones ISP</a></li>
+          <li><a href="#">Nuestras bodegas</a></li>
+          <li><a href="#">Trabaja con nosotros</a></li>
+          <li><a href="#">Blog clínico</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Servicios</h5>
+        <ul>
+          <li><a href="#">Portal Institucional B2B</a></li>
+          <li><a href="#">Hospitalización domiciliaria</a></li>
+          <li><a href="#">API para ERP</a></li>
+          <li><a href="#">Despacho express</a></li>
+          <li><a href="#">Gestión de stock</a></li>
+          <li><a href="#">Arriendos de equipo</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Soporte</h5>
+        <ul>
+          <li><a href="#">Rastrear pedido</a></li>
+          <li><a href="#">Cambios y devoluciones</a></li>
+          <li><a href="#">Facturación electrónica</a></li>
+          <li><a href="#">Términos y condiciones</a></li>
+          <li><a href="#">Política de privacidad</a></li>
+          <li><a href="#">Centro de ayuda</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 MEDISTOCK SpA — RUT 76.543.210-K · Providencia, Santiago, Chile</p>
+      <div class="footer-payments">
+        <span class="payment-badge">Webpay Plus</span>
+        <span class="payment-badge">Visa</span>
+        <span class="payment-badge">Mastercard</span>
+        <span class="payment-badge">Redcompra</span>
+        <span class="payment-badge">Transferencia</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- SCROLL TO TOP -->
+<button class="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Volver arriba">↑</button>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <h3>Acceso Institucional</h3>
+      <p>Seleccione su perfil para continuar</p>
+    </div>
+    <div class="modal-body">
+      <div class="role-grid" id="roleGrid">
+        <button class="role-btn selected" onclick="selectRole(this)">
+          <span class="role-icon">🏥</span>
+          <div class="role-name">Institución / Clínica</div>
+        </button>
+        <button class="role-btn" onclick="selectRole(this)">
+          <span class="role-icon">🛏️</span>
+          <div class="role-name">Paciente</div>
+        </button>
+        <button class="role-btn" onclick="selectRole(this)">
+          <span class="role-icon">👔</span>
+          <div class="role-name">Ejecutivo de Cuentas</div>
+        </button>
+        <button class="role-btn" onclick="selectRole(this)">
+          <span class="role-icon">📦</span>
+          <div class="role-name">Operador Logístico</div>
+        </button>
+        <button class="role-btn" onclick="selectRole(this)">
+          <span class="role-icon">📊</span>
+          <div class="role-name">Analista de Finanzas</div>
+        </button>
+        <button class="role-btn" onclick="selectRole(this)">
+          <span class="role-icon">⚙️</span>
+          <div class="role-name">Administrador</div>
+        </button>
+      </div>
+      <div class="form-group">
+        <label>Correo electrónico</label>
+        <input type="email" class="form-input" placeholder="usuario@medistock.cl" />
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" class="form-input" placeholder="••••••••" />
+      </div>
+      <button class="btn-login" onclick="location.href='login.html'">Ingresar al sistema →</button>
+    </div>
+    <div class="modal-footer">
+      ¿No tiene cuenta? <a href="registro.html">Regístrese aquí</a> · <a href="#">¿Olvidó su contraseña?</a>
+    </div>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+  // ===== CARRITO: leer desde localStorage =====
+  function updateNavCart() {
+    const cart  = JSON.parse(localStorage.getItem('medistock_cart') || '[]');
+    const count = cart.reduce((s, i) => s + i.qty, 0);
+    const badge = document.getElementById('navCartBadge');
+    if (badge) {
+      badge.textContent = count;
+      badge.style.display = count > 0 ? 'flex' : 'none';
+    }
+  }
+
+  // ===== AUTH: mostrar nombre si está logueado =====
+  function updateNavAuth() {
+    const user = JSON.parse(localStorage.getItem('medistock_user') || 'null');
+    const area = document.getElementById('navAuthArea');
+    if (!area) return;
+    if (user) {
+      const dashMap = {
+        clinica:'dashboard-clinica.html', paciente:'dashboard-clinica.html',
+        ejecutivo:'dashboard-ejecutivo.html', logistica:'dashboard-logistica.html',
+        finanzas:'dashboard-finanzas.html', admin:'dashboard-admin.html'
+      };
+      const dash = dashMap[user.rol || user.tipo] || 'catalogo.html';
+      area.innerHTML = `
+        <a href="${dash}" style="font-size:13.5px;font-weight:600;color:var(--text-soft);text-decoration:none;">👤 ${(user.nombre||'').split(' ')[0]}</a>
+        <a href="#" onclick="cerrarSesion();return false;" class="btn btn-outline" style="font-size:13px;padding:7px 14px">Cerrar sesión</a>
+        <a href="${dash}" class="btn btn-primary">Mi Portal →</a>
+      `;
+    }
+  }
+
+  function cerrarSesion() {
+    localStorage.removeItem('ms_access_token');
+    localStorage.removeItem('ms_refresh_token');
+    localStorage.removeItem('medistock_user');
+    localStorage.removeItem('medistock_cart');
+    location.reload();
+  }
+
+  // Modal
+  function openModal() {
+    document.getElementById('loginModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    document.getElementById('loginModal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.getElementById('loginModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+  // Role selection modal
+  function selectRole(el) {
+    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+  // Init
+  updateNavCart();
+  updateNavAuth();
+
+  // Scroll top visibility
+  const scrollBtn = document.querySelector('.scroll-top');
+  window.addEventListener('scroll', () => {  if (scrollBtn) {
+    window.addEventListener('scroll', () => {
+      scrollBtn.style.opacity = window.scrollY > 400 ? '1' : '0';
+      scrollBtn.style.pointerEvents = window.scrollY > 400 ? 'auto' : 'none';
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Crear Cuenta — MEDISTOCK</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy: #0B2140; --navy-mid: #133060; --navy-light: #1A4080;
+      --teal: #0D7C8C; --teal-light: #14A8BC; --teal-pale: #E3F6F9;
+      --amber: #D4890A; --white: #FFFFFF; --off-white: #F7FAFC;
+      --grey-1: #EEF2F7; --grey-2: #C8D4E3; --grey-3: #8CA0B8;
+      --text: #1A2B42; --text-soft: #4A637A;
+      --green: #16A34A; --green-pale: #DCFCE7;
+      --red: #DC2626; --red-pale: #FEE2E2;
+      --shadow-sm: 0 2px 8px rgba(11,33,64,.10);
+      --shadow-md: 0 8px 28px rgba(11,33,64,.14);
+      --shadow-lg: 0 24px 64px rgba(11,33,64,.22);
+      --radius: 13px; --transition: .28s cubic-bezier(.25,.8,.25,1);
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; color: var(--text); min-height: 100vh; display: flex; overflow-x: hidden; }
+
+    /* LEFT PANEL */
+    .left-panel {
+      width: 46%; background: linear-gradient(150deg, var(--navy) 0%, var(--navy-mid) 55%, var(--teal) 100%);
+      position: relative; display: flex; flex-direction: column;
+      justify-content: space-between; padding: 44px 52px; overflow: hidden; flex-shrink: 0;
+    }
+    .left-panel::before {
+      content: ''; position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .orb { position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; }
+    .orb-1 { width: 380px; height: 380px; background: rgba(13,124,140,.35); top: -60px; right: -60px; }
+    .orb-2 { width: 280px; height: 280px; background: rgba(20,168,188,.20); bottom: 60px; left: -40px; }
+    .cross-mark { position: absolute; right: -30px; top: 50%; transform: translateY(-50%); width: 240px; height: 240px; opacity: .055; }
+    .cross-mark::before, .cross-mark::after { content: ''; position: absolute; background: white; border-radius: 7px; }
+    .cross-mark::before { width: 100%; height: 28%; top: 36%; left: 0; }
+    .cross-mark::after  { width: 28%; height: 100%; left: 36%; top: 0; }
+
+    .lp-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; position: relative; z-index: 2; }
+    .lp-logo-icon { width: 42px; height: 42px; background: rgba(255,255,255,.15); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.25); border-radius: 11px; display: flex; align-items: center; justify-content: center; }
+    .lp-logo-icon svg { width: 22px; height: 22px; fill: white; }
+    .lp-logo-name { font-family: 'DM Serif Display', serif; font-size: 21px; color: white; }
+    .lp-logo-name span { color: var(--teal-light); }
+    .lp-logo-sub { font-size: 10px; font-weight: 500; color: rgba(255,255,255,.45); letter-spacing: .09em; text-transform: uppercase; margin-top: 2px; }
+
+    .lp-content { position: relative; z-index: 2; margin: auto 0; }
+    .lp-eyebrow { display: inline-flex; align-items: center; gap: 7px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.20); color: var(--teal-light); font-size: 11.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; padding: 5px 14px; border-radius: 20px; margin-bottom: 20px; }
+    .lp-content h2 { font-family: 'DM Serif Display', serif; font-size: clamp(26px, 2.8vw, 38px); color: white; line-height: 1.15; margin-bottom: 14px; }
+    .lp-content h2 em { font-style: italic; color: var(--teal-light); }
+    .lp-content p { font-size: 15px; color: rgba(255,255,255,.62); line-height: 1.7; max-width: 360px; margin-bottom: 32px; }
+
+    .benefit-list { display: flex; flex-direction: column; gap: 14px; }
+    .benefit-item { display: flex; align-items: flex-start; gap: 12px; }
+    .bi-icon { width: 36px; height: 36px; border-radius: 9px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+    .bi-text { font-size: 13.5px; color: rgba(255,255,255,.75); line-height: 1.5; }
+    .bi-text strong { color: white; display: block; margin-bottom: 2px; }
+
+    .lp-bottom { position: relative; z-index: 2; font-size: 12.5px; color: rgba(255,255,255,.38); }
+    .lp-bottom a { color: rgba(255,255,255,.5); text-decoration: none; }
+
+    /* RIGHT PANEL */
+    .right-panel { flex: 1; background: var(--off-white); display: flex; align-items: flex-start; justify-content: center; padding: 40px 32px; overflow-y: auto; }
+    .reg-box { width: 100%; max-width: 500px; padding: 10px 0 40px; }
+
+    .rb-title { margin-bottom: 28px; }
+    .rb-title h1 { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--navy); }
+    .rb-title p { font-size: 14px; color: var(--text-soft); margin-top: 6px; }
+
+    /* TIPO DE CUENTA */
+    .tipo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 26px; }
+    .tipo-btn { padding: 18px 14px; border: 2px solid var(--grey-1); border-radius: var(--radius); background: white; cursor: pointer; text-align: center; transition: all var(--transition); position: relative; }
+    .tipo-btn:hover { border-color: var(--grey-2); box-shadow: var(--shadow-sm); }
+    .tipo-btn.active { border-color: var(--navy); background: linear-gradient(145deg, rgba(11,33,64,.04), rgba(13,124,140,.06)); }
+    .tipo-btn::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg,var(--navy),var(--teal)); border-radius: 0 0 11px 11px; transform: scaleX(0); transition: transform var(--transition); }
+    .tipo-btn.active::after { transform: scaleX(1); }
+    .tipo-check { position: absolute; top: 8px; right: 8px; width: 18px; height: 18px; background: var(--navy); border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 10px; color: white; font-weight: 700; }
+    .tipo-btn.active .tipo-check { display: flex; }
+    .tipo-icon { font-size: 30px; display: block; margin-bottom: 8px; }
+    .tipo-name { font-size: 13.5px; font-weight: 700; color: var(--navy); }
+    .tipo-desc { font-size: 11.5px; color: var(--grey-3); margin-top: 3px; }
+
+    /* STEPS */
+    .steps-bar { display: flex; align-items: center; gap: 0; margin-bottom: 24px; }
+    .step-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--grey-2); background: white; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--grey-3); flex-shrink: 0; transition: all var(--transition); }
+    .step-dot.active { border-color: var(--navy); background: var(--navy); color: white; }
+    .step-dot.done { border-color: var(--teal); background: var(--teal); color: white; }
+    .step-line { flex: 1; height: 2px; background: var(--grey-2); }
+    .step-line.done { background: var(--teal); }
+    .step-label { font-size: 11px; font-weight: 600; color: var(--grey-3); margin-top: 5px; white-space: nowrap; }
+    .steps-labels { display: flex; justify-content: space-between; margin-bottom: 24px; }
+
+    /* FORM */
+    .form-section { display: none; }
+    .form-section.visible { display: block; animation: fadeUp .3s ease; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-row.single { grid-template-columns: 1fr; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-soft); margin-bottom: 7px; letter-spacing: .02em; }
+    .form-group label .req { color: var(--teal); margin-left: 2px; }
+    .input-wrap { position: relative; }
+    .input-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 15px; opacity: .45; pointer-events: none; }
+    .form-input { width: 100%; padding: 11px 14px 11px 40px; border: 1.5px solid var(--grey-2); border-radius: 10px; font-size: 14px; color: var(--text); background: white; outline: none; font-family: 'DM Sans', sans-serif; transition: all var(--transition); }
+    .form-input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(13,124,140,.10); }
+    .form-input.error { border-color: var(--red); }
+    .form-input::placeholder { color: var(--grey-3); }
+    .form-input-noicon { padding-left: 14px; }
+    .field-hint { font-size: 11.5px; color: var(--grey-3); margin-top: 5px; }
+    .field-error { font-size: 11.5px; color: var(--red); margin-top: 5px; display: none; }
+
+    /* password strength */
+    .pw-strength { margin-top: 8px; }
+    .pw-bars { display: flex; gap: 4px; margin-bottom: 4px; }
+    .pw-bar { flex: 1; height: 4px; background: var(--grey-1); border-radius: 2px; transition: background .3s; }
+    .pw-text { font-size: 11px; color: var(--grey-3); }
+
+    select.form-input { padding-left: 14px; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238CA0B8' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+
+    /* términos */
+    .terms-check { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0 20px; font-size: 13px; color: var(--text-soft); cursor: pointer; }
+    .terms-check input { width: 16px; height: 16px; accent-color: var(--navy); margin-top: 2px; flex-shrink: 0; }
+    .terms-check a { color: var(--teal); text-decoration: none; font-weight: 500; }
+
+    /* botones */
+    .btn-row { display: flex; gap: 10px; }
+    .btn-next { flex: 1; padding: 13px; background: linear-gradient(135deg,var(--navy),var(--navy-light)); color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all var(--transition); display: flex; align-items: center; justify-content: center; gap: 7px; }
+    .btn-next:hover { background: linear-gradient(135deg,var(--navy-light),var(--teal)); transform: translateY(-1px); }
+    .btn-next:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    .btn-back { padding: 13px 20px; background: var(--grey-1); color: var(--text-soft); border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all var(--transition); }
+    .btn-back:hover { background: var(--grey-2); color: var(--navy); }
+
+    .login-link { text-align: center; font-size: 13.5px; color: var(--text-soft); margin-top: 18px; }
+    .login-link a { color: var(--teal); font-weight: 600; text-decoration: none; }
+
+    /* success state */
+    .success-state { text-align: center; padding: 40px 20px; animation: fadeUp .4s ease; }
+    .success-icon { font-size: 64px; display: block; margin-bottom: 20px; animation: bounceIn .5s cubic-bezier(.34,1.56,.64,1); }
+    @keyframes bounceIn { from{opacity:0;transform:scale(.5)} to{opacity:1;transform:scale(1)} }
+    .success-state h2 { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--navy); margin-bottom: 10px; }
+    .success-state p { font-size: 15px; color: var(--text-soft); line-height: 1.65; margin-bottom: 24px; }
+    .btn-ir { display: inline-flex; align-items: center; gap: 8px; padding: 13px 28px; background: linear-gradient(135deg,var(--navy),var(--teal)); color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; text-decoration: none; transition: all var(--transition); font-family: 'DM Sans', sans-serif; cursor: pointer; }
+    .btn-ir:hover { opacity: .9; transform: translateY(-1px); }
+
+    @media (max-width: 860px) {
+      body { flex-direction: column; overflow: auto; }
+      .left-panel { width: 100%; min-height: 200px; padding: 28px 24px; }
+      .lp-content h2 { font-size: 22px; }
+      .benefit-list, .lp-content p { display: none; }
+      .right-panel { padding: 28px 20px; }
+    }
+    @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } .tipo-grid { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+
+<!-- LEFT -->
+<div class="left-panel">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="cross-mark"></div>
+  <a href="inicio.html" class="lp-logo">
+    <div class="lp-logo-icon"><svg viewBox="0 0 24 24"><path d="M11 3H13V8H18V10H13V22H11V10H6V8H11V3Z"/></svg></div>
+    <div>
+      <div class="lp-logo-name">MEDI<span>STOCK</span></div>
+      <div class="lp-logo-sub">Insumos &amp; Equipamiento Clínico</div>
+    </div>
+  </a>
+
+  <div class="lp-content">
+    <div class="lp-eyebrow">Nueva cuenta</div>
+    <h2>Únase a la red<br/><em>clínica de Chile</em></h2>
+    <p>Acceda a miles de insumos médicos con stock en tiempo real, despacho express y trazabilidad completa.</p>
+    <div class="benefit-list">
+      <div class="benefit-item">
+        <div class="bi-icon">🏥</div>
+        <div class="bi-text"><strong>Instituciones B2B</strong>Precios por volumen, factura electrónica y línea de crédito</div>
+      </div>
+      <div class="benefit-item">
+        <div class="bi-icon">🛏️</div>
+        <div class="bi-text"><strong>Pacientes domiciliarios</strong>Compra online con Webpay Plus, despacho en 4h RM</div>
+      </div>
+      <div class="benefit-item">
+        <div class="bi-icon">📦</div>
+        <div class="bi-text"><strong>Tracking Shippo</strong>Seguimiento en tiempo real de todos tus pedidos</div>
+      </div>
+    </div>
+  </div>
+  <div class="lp-bottom">© 2025 MEDISTOCK SpA · <a href="#">Privacidad</a> · <a href="#">Soporte</a></div>
+</div>
+
+<!-- RIGHT -->
+<div class="right-panel">
+  <div class="reg-box">
+    <div class="rb-title">
+      <h1>Crear cuenta</h1>
+      <p>Complete los datos según su tipo de cuenta.</p>
+    </div>
+
+    <!-- TIPO -->
+    <div style="font-size:12px;font-weight:700;color:var(--text-soft);letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px;">Tipo de cuenta</div>
+    <div class="tipo-grid">
+      <button class="tipo-btn active" id="tipoPaciente" onclick="setTipo('paciente')">
+        <span class="tipo-check">✓</span>
+        <span class="tipo-icon">🛏️</span>
+        <div class="tipo-name">Paciente</div>
+        <div class="tipo-desc">Hospitalización domiciliaria</div>
+      </button>
+      <button class="tipo-btn" id="tipoEmpresa" onclick="setTipo('empresa')">
+        <span class="tipo-check">✓</span>
+        <span class="tipo-icon">🏥</span>
+        <div class="tipo-name">Institución</div>
+        <div class="tipo-desc">Clínica u hospital B2B</div>
+      </button>
+    </div>
+
+    <!-- STEPS -->
+    <div class="steps-bar" id="stepsBar">
+      <div class="step-dot active" id="s1">1</div>
+      <div class="step-line" id="l12"></div>
+      <div class="step-dot" id="s2">2</div>
+      <div class="step-line" id="l23"></div>
+      <div class="step-dot" id="s3">3</div>
+    </div>
+    <div class="steps-labels">
+      <span class="step-label">Datos personales</span>
+      <span class="step-label">Credenciales</span>
+      <span class="step-label">Confirmación</span>
+    </div>
+
+    <!-- STEP 1: DATOS PERSONALES -->
+    <div class="form-section visible" id="step1">
+      <div class="form-row" id="nombreRow">
+        <div class="form-group">
+          <label>Nombre <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input type="text" class="form-input" id="firstName" placeholder="Juan"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Apellido <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input type="text" class="form-input" id="lastName" placeholder="Pérez"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Solo empresa -->
+      <div class="form-row single" id="empresaField" style="display:none">
+        <div class="form-group">
+          <label>Nombre de la institución <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="input-icon">🏥</span>
+            <input type="text" class="form-input" id="razonSocial" placeholder="Clínica Las Condes SpA"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>RUT <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="input-icon">🪪</span>
+            <input type="text" class="form-input" id="rut" placeholder="12.345.678-9" maxlength="12"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Teléfono</label>
+          <div class="input-wrap">
+            <span class="input-icon">📞</span>
+            <input type="tel" class="form-input" id="telefono" placeholder="+56 9 1234 5678"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row single">
+        <div class="form-group">
+          <label>Región <span class="req">*</span></label>
+          <select class="form-input form-input-noicon" id="region">
+            <option value="">Seleccione su región...</option>
+            <option value="rm" selected>Región Metropolitana</option>
+            <option value="v">Región de Valparaíso</option>
+            <option value="viii">Biobío</option>
+            <option value="ix">La Araucanía</option>
+            <option value="x">Los Lagos</option>
+            <option value="other">Otra región</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-next" onclick="goStep(2)">Continuar →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: CREDENCIALES -->
+    <div class="form-section" id="step2">
+      <div class="form-row single">
+        <div class="form-group">
+          <label>Correo electrónico <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="input-icon">✉️</span>
+            <input type="email" class="form-input" id="email" placeholder="correo@ejemplo.cl"/>
+          </div>
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label>Confirmar correo <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="input-icon">✉️</span>
+            <input type="email" class="form-input" id="emailConfirm" placeholder="correo@ejemplo.cl"/>
+          </div>
+          <div class="field-error" id="emailMatchErr">Los correos no coinciden</div>
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label>Contraseña <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" class="form-input" id="password" placeholder="Mínimo 8 caracteres" oninput="checkPwStrength(this.value)"/>
+          </div>
+          <div class="pw-strength">
+            <div class="pw-bars">
+              <div class="pw-bar" id="bar1"></div>
+              <div class="pw-bar" id="bar2"></div>
+              <div class="pw-bar" id="bar3"></div>
+              <div class="pw-bar" id="bar4"></div>
+            </div>
+            <div class="pw-text" id="pwText">Ingresa una contraseña</div>
+          </div>
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label>Confirmar contraseña <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" class="form-input" id="passwordConfirm" placeholder="Repite tu contraseña"/>
+          </div>
+          <div class="field-error" id="pwMatchErr">Las contraseñas no coinciden</div>
+        </div>
+      </div>
+
+      <label class="terms-check">
+        <input type="checkbox" id="terminos"/>
+        Acepto los <a href="#">Términos y Condiciones</a> y la <a href="#">Política de Privacidad</a> de MEDISTOCK.
+      </label>
+
+      <div class="btn-row">
+        <button class="btn-back" onclick="goStep(1)">← Atrás</button>
+        <button class="btn-next" onclick="goStep(3)">Crear cuenta →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: ÉXITO -->
+    <div class="form-section" id="step3">
+      <div class="success-state">
+        <span class="success-icon">✅</span>
+        <h2>¡Cuenta creada!</h2>
+        <p id="successMsg">Tu cuenta ha sido registrada exitosamente. Ya puedes iniciar sesión y comenzar a comprar.</p>
+        <a href="catalogo.html" class="btn-ir" onclick="autoLogin()">Ir al catálogo →</a>
+        <div style="margin-top:14px">
+          <a href="login.html" style="font-size:13.5px;color:var(--teal);text-decoration:none;">O inicia sesión manualmente</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-link" id="loginLinkRow">
+      ¿Ya tienes cuenta? <a href="login.html">Inicia sesión aquí</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  let tipoActual = 'paciente';
+  let currentStep = 1;
+
+  function setTipo(tipo) {
+    tipoActual = tipo;
+    document.getElementById('tipoPaciente').classList.toggle('active', tipo === 'paciente');
+    document.getElementById('tipoEmpresa').classList.toggle('active', tipo === 'empresa');
+    document.getElementById('empresaField').style.display = tipo === 'empresa' ? 'block' : 'none';
+  }
+
+  function goStep(n) {
+    if (n === 2 && !validateStep1()) return;
+    if (n === 3 && !validateStep2()) return;
+
+    // Hide current, show next
+    document.getElementById('step' + currentStep).classList.remove('visible');
+    document.getElementById('step' + n).classList.add('visible');
+
+    // Update steps bar
+    for (let i = 1; i <= 3; i++) {
+      const dot = document.getElementById('s' + i);
+      if (i < n) { dot.className = 'step-dot done'; dot.textContent = '✓'; }
+      else if (i === n) { dot.className = 'step-dot active'; dot.textContent = i; }
+      else { dot.className = 'step-dot'; dot.textContent = i; }
+    }
+    for (let l of ['l12','l23']) {
+      const ln = document.getElementById(l);
+      const lNum = parseInt(l.replace('l','')[0]);
+      ln.classList.toggle('done', lNum < n);
+    }
+
+    currentStep = n;
+
+    if (n === 3) {
+      // Auto-register (simulado - luego será API)
+      completarRegistro();
+      document.getElementById('loginLinkRow').style.display = 'none';
+    }
+  }
+
+  function validateStep1() {
+    const nombre = document.getElementById('firstName').value.trim();
+    const apellido = document.getElementById('lastName').value.trim();
+    const rut = document.getElementById('rut').value.trim();
+    const region = document.getElementById('region').value;
+    const empresa = document.getElementById('razonSocial').value.trim();
+
+    if (!nombre || !apellido) { alert('Ingresa tu nombre y apellido'); return false; }
+    if (tipoActual === 'empresa' && !empresa) { alert('Ingresa el nombre de tu institución'); return false; }
+    if (!rut) { alert('Ingresa tu RUT'); return false; }
+    if (!region) { alert('Selecciona tu región'); return false; }
+    return true;
+  }
+
+  function validateStep2() {
+    const email = document.getElementById('email').value.trim();
+    const emailC = document.getElementById('emailConfirm').value.trim();
+    const pw = document.getElementById('password').value;
+    const pwC = document.getElementById('passwordConfirm').value;
+    const terms = document.getElementById('terminos').checked;
+
+    const emailErr = document.getElementById('emailMatchErr');
+    const pwErr = document.getElementById('pwMatchErr');
+
+    emailErr.style.display = 'none';
+    pwErr.style.display = 'none';
+
+    if (!email || !email.includes('@')) { alert('Ingresa un correo válido'); return false; }
+    if (email !== emailC) { emailErr.style.display = 'block'; return false; }
+    if (pw.length < 8) { alert('La contraseña debe tener al menos 8 caracteres'); return false; }
+    if (pw !== pwC) { pwErr.style.display = 'block'; return false; }
+    if (!terms) { alert('Debes aceptar los términos y condiciones'); return false; }
+    return true;
+  }
+
+  async function completarRegistro() {
+    const nombre   = document.getElementById('firstName').value.trim();
+    const apellido = document.getElementById('lastName').value.trim();
+    const email    = document.getElementById('email').value.trim();
+    const empresa  = document.getElementById('razonSocial')?.value.trim() || '';
+    const rut      = document.getElementById('rut').value.trim();
+    const password = document.getElementById('password').value;
+
+    // Deshabilitar botón mientras espera
+    const btn = document.querySelector('.btn-finish') || document.querySelector('button[onclick*="completar"]');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Creando cuenta...'; }
+
+    const payload = {
+      email, password,
+      password_confirm: document.getElementById('passwordConfirm')?.value || password,
+      nombre, apellido, rut,
+      telefono: document.getElementById('telefono')?.value.trim() || '',
+      region:   document.getElementById('region')?.value || '',
+      rol: tipoActual === 'empresa' ? 'clinica' : 'paciente',
+      razon_social: empresa || ''
+    };
+
+    const resultado = await AuthAPI.registro(payload);
+
+    if (resultado.ok) {
+      const msg = document.getElementById('successMsg');
+      if (msg) {
+        msg.textContent = tipoActual === 'empresa'
+          ? `La cuenta institucional para "${empresa || nombre}" ha sido creada. Accede al catálogo.`
+          : `¡Bienvenido, ${nombre}! Tu cuenta fue creada exitosamente.`;
+      }
+      // Step3 ya ES la pantalla de éxito, solo aseguramos que esté visible
+      document.getElementById('step3').classList.add('visible');
+      // Actualizar barra de pasos: todos done
+      for (let i = 1; i <= 3; i++) {
+        const dot = document.getElementById('s' + i);
+        if (dot) { dot.className = 'step-dot done'; dot.textContent = '✓'; }
+      }
+      document.getElementById('l12')?.classList.add('done');
+      document.getElementById('l23')?.classList.add('done');
+    } else {
+      if (btn) { btn.disabled = false; btn.textContent = 'Crear cuenta'; }
+      const errores = resultado.data?.errores || {};
+      const msg = Object.values(errores).flat().join('\n') || 'Error al crear la cuenta';
+      alert(msg);
+    }
+  }
+
+  function autoLogin() {
+    window.location.href = 'catalogo.html';
+  }
+
+  // Formato automático RUT
+  document.getElementById('rut').addEventListener('input', function() {
+    let v = this.value.replace(/[^0-9kK]/g, '');
+    if (v.length > 1) {
+      const body = v.slice(0, -1).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      v = body + '-' + v.slice(-1).toUpperCase();
+    }
+    this.value = v;
+  });
+
+  // Password strength
+  function checkPwStrength(pw) {
+    const bars = [document.getElementById('bar1'), document.getElementById('bar2'), document.getElementById('bar3'), document.getElementById('bar4')];
+    const text = document.getElementById('pwText');
+    bars.forEach(b => { b.style.background = 'var(--grey-1)'; });
+
+    let score = 0;
+    if (pw.length >= 8) score++;
+    if (/[A-Z]/.test(pw)) score++;
+    if (/[0-9]/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+
+    const colors = ['#EF4444','#F97316','#EAB308','#22C55E'];
+    const labels = ['Muy débil','Débil','Moderada','Segura'];
+
+    for (let i = 0; i < score; i++) bars[i].style.background = colors[score - 1];
+    text.textContent = score > 0 ? `Contraseña ${labels[score - 1]}` : 'Ingresa una contraseña';
+    text.style.color = score > 0 ? colors[score - 1] : 'var(--grey-3)';
+  }
+</script>
+<script src="api.js"></script>
+</body>
+</html>

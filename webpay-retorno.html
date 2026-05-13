@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Resultado del Pago — MEDISTOCK</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+    :root {
+      --navy: #0B2140; --teal: #0D7C8C; --teal-light: #14A8BC; --teal-pale: #E3F6F9;
+      --amber: #D4890A; --white: #FFFFFF; --off-white: #F7FAFC;
+      --grey-1: #EEF2F7; --grey-2: #C8D4E3; --grey-3: #8CA0B8;
+      --text: #1A2B42; --text-soft: #4A637A;
+      --green: #16A34A; --green-pale: #DCFCE7;
+      --red: #DC2626; --red-pale: #FEE2E2;
+      --shadow-md: 0 8px 28px rgba(11,33,64,.14);
+    }
+    body { font-family:'DM Sans',sans-serif; background:var(--off-white); color:var(--text); min-height:100vh; display:flex; flex-direction:column; }
+    .navbar { background:var(--white); border-bottom:1px solid var(--grey-1); padding:0 32px; height:66px; display:flex; align-items:center; }
+    .logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
+    .logo-icon { width:38px; height:38px; background:linear-gradient(135deg,var(--navy),var(--teal)); border-radius:9px; display:flex; align-items:center; justify-content:center; }
+    .logo-icon svg { width:20px; height:20px; fill:white; }
+    .logo-text { font-family:'DM Serif Display',serif; font-size:19px; color:var(--navy); }
+    .logo-text span { color:var(--teal); }
+    main { flex:1; display:flex; align-items:center; justify-content:center; padding:40px 20px; }
+    .result-card { background:white; border-radius:20px; box-shadow:var(--shadow-md); max-width:540px; width:100%; overflow:hidden; }
+    .result-header { padding:40px 40px 32px; text-align:center; }
+    .result-icon { font-size:64px; display:block; margin-bottom:18px; animation:bounceIn .5s cubic-bezier(.34,1.56,.64,1); }
+    @keyframes bounceIn { from{opacity:0;transform:scale(.5)} to{opacity:1;transform:scale(1)} }
+    .result-header h1 { font-family:'DM Serif Display',serif; font-size:28px; margin-bottom:8px; }
+    .result-header p  { font-size:15px; color:var(--text-soft); line-height:1.6; }
+    .result-header.success { background: linear-gradient(135deg,#F0FDF4,#DCFCE7); }
+    .result-header.success h1 { color:var(--green); }
+    .result-header.error   { background: linear-gradient(135deg,#FFF5F5,#FEE2E2); }
+    .result-header.error h1 { color:var(--red); }
+    .result-header.pending { background: linear-gradient(135deg,#FFFBEB,#FEF3C7); }
+    .result-header.pending h1 { color:var(--amber); }
+    .result-body { padding:28px 36px 36px; }
+    .detail-row { display:flex; justify-content:space-between; align-items:center; padding:11px 0; border-bottom:1px solid var(--grey-1); font-size:14px; }
+    .detail-row:last-child { border-bottom:none; }
+    .detail-label { color:var(--text-soft); font-weight:500; }
+    .detail-value { font-weight:600; color:var(--navy); }
+    .detail-value.green { color:var(--green); }
+    .detail-value.red   { color:var(--red); }
+    .status-badge { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:20px; font-size:12.5px; font-weight:700; }
+    .status-ok      { background:var(--green-pale); color:var(--green); }
+    .status-fail    { background:var(--red-pale); color:var(--red); }
+    .status-pending { background:#FEF3C7; color:#92400E; }
+    .result-actions { display:flex; flex-direction:column; gap:10px; margin-top:24px; }
+    .btn-full { padding:13px; border-radius:10px; font-size:14.5px; font-weight:700; cursor:pointer; font-family:'DM Sans',sans-serif; border:none; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:8px; transition:all .25s; }
+    .btn-navy { background:linear-gradient(135deg,var(--navy),#1A4080); color:white; }
+    .btn-navy:hover { opacity:.9; transform:translateY(-1px); }
+    .btn-ghost { background:var(--grey-1); color:var(--text-soft); }
+    .btn-ghost:hover { background:var(--grey-2); color:var(--navy); }
+    .loading-state { text-align:center; padding:48px 32px; }
+    .spinner { width:48px; height:48px; border:4px solid var(--grey-1); border-top-color:var(--teal); border-radius:50%; animation:spin 1s linear infinite; margin:0 auto 18px; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="inicio.html" class="logo">
+      <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M11 3H13V8H18V10H13V22H11V10H6V8H11V3Z"/></svg></div>
+      <div><div class="logo-text">MEDI<span>STOCK</span></div></div>
+    </a>
+  </nav>
+
+  <main>
+    <div class="result-card" id="resultCard">
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p style="font-size:15px;color:var(--text-soft)">Verificando tu pago con Transbank...</p>
+      </div>
+    </div>
+  </main>
+
+<script>
+/* ============================================================
+   Obtener token_ws desde la URL y confirmar con el backend
+   ============================================================ */
+async function confirmarPago() {
+  const params   = new URLSearchParams(window.location.search);
+  const tokenWs  = params.get('token_ws');
+  const tbkToken = params.get('TBK_TOKEN');       // si el usuario canceló
+  const tbkOrden = params.get('TBK_ORDEN_COMPRA');
+
+  // Cancelado por el usuario
+  if (tbkToken && !tokenWs) {
+    mostrarResultado('cancel');
+    return;
+  }
+
+  if (!tokenWs) {
+    mostrarResultado('error', {});
+    return;
+  }
+
+  try {
+    const token = localStorage.getItem('ms_access_token') || '';
+    const res = await fetch('http://localhost:8000/api/webpay/confirmar', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { 'Authorization': 'Bearer ' + token } : {})
+      },
+      body: JSON.stringify({ token_ws: tokenWs })
+    });
+    const data = await res.json();
+
+    if (data.response_code === 0) {
+      // Guardar datos de transacción para la boleta
+      sessionStorage.setItem('medistock_tx', JSON.stringify(data));
+      localStorage.setItem('medistock_last_tx', JSON.stringify(data));
+      // Guardar copia del carrito para la boleta, luego limpiar
+      const cartPaid = localStorage.getItem('medistock_cart') || '[]';
+      localStorage.setItem('medistock_cart_paid', cartPaid);
+      localStorage.removeItem('medistock_cart');
+      mostrarResultado('success', data);
+    } else {
+      mostrarResultado('error', data);
+    }
+  } catch (err) {
+    mostrarResultado('server_error');
+    console.error(err);
+  }
+}
+
+function fmt(n) { return '$' + Number(n).toLocaleString('es-CL'); }
+function fmtDate(s) {
+  if (!s) return '—';
+  try { return new Date(s).toLocaleString('es-CL'); } catch(e) { return s; }
+}
+
+function mostrarResultado(tipo, data) {
+  const card = document.getElementById('resultCard');
+  data = data || {};
+
+  const configs = {
+    success: {
+      cls: 'success', icon: '✅',
+      title: '¡Pago aprobado!',
+      msg: 'Tu transacción fue procesada correctamente. Recibirás un email de confirmación.'
+    },
+    error: {
+      cls: 'error', icon: '❌',
+      title: 'Pago rechazado',
+      msg: 'La transacción no pudo ser procesada. Por favor verifica tus datos o intenta con otra tarjeta.'
+    },
+    cancel: {
+      cls: 'pending', icon: '↩️',
+      title: 'Pago cancelado',
+      msg: 'Cancelaste el proceso de pago. Tu carrito sigue guardado.'
+    },
+    server_error: {
+      cls: 'error', icon: '⚠️',
+      title: 'Error de conexión',
+      msg: 'No se pudo comunicar con el servidor. Verifica que el backend esté corriendo.'
+    }
+  };
+
+  const cfg = configs[tipo];
+
+  const detalles = tipo === 'success' ? `
+    <div class="detail-row">
+      <span class="detail-label">Estado</span>
+      <span class="status-badge status-ok">✓ Aprobado</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Orden de compra</span>
+      <span class="detail-value">${data.buy_order || '—'}</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Código autorización</span>
+      <span class="detail-value green">${data.authorization_code || '—'}</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Monto pagado</span>
+      <span class="detail-value">${fmt(data.amount || 0)}</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Tipo de pago</span>
+      <span class="detail-value">${data.payment_type_code || '—'} — ${data.installments_number || 1} cuota(s)</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Fecha transacción</span>
+      <span class="detail-value">${fmtDate(data.transaction_date)}</span>
+    </div>
+  ` : tipo === 'error' && data.response_code ? `
+    <div class="detail-row">
+      <span class="detail-label">Estado</span>
+      <span class="status-badge status-fail">✗ Rechazado (${data.response_code})</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Orden de compra</span>
+      <span class="detail-value">${data.buy_order || '—'}</span>
+    </div>
+  ` : '';
+
+  const acciones = tipo === 'success' ? `
+    <a href="boleta.html" class="btn-full btn-navy">📄 Descargar Boleta / Factura</a>
+    <a href="inicio.html" class="btn-full btn-ghost">🏠 Volver al inicio</a>
+  ` : tipo === 'cancel' ? `
+    <a href="catalogo.html" class="btn-full btn-navy">← Volver al carrito</a>
+    <a href="inicio.html" class="btn-full btn-ghost">Ir al inicio</a>
+  ` : `
+    <a href="catalogo.html" class="btn-full btn-navy">← Intentar de nuevo</a>
+    <a href="inicio.html" class="btn-full btn-ghost">Ir al inicio</a>
+  `;
+
+  card.innerHTML = `
+    <div class="result-header ${cfg.cls}">
+      <span class="result-icon">${cfg.icon}</span>
+      <h1>${cfg.title}</h1>
+      <p>${cfg.msg}</p>
+    </div>
+    <div class="result-body">
+      ${detalles}
+      <div class="result-actions">${acciones}</div>
+    </div>
+  `;
+}
+
+// Iniciar verificación al cargar
+window.addEventListener('DOMContentLoaded', confirmarPago);
+</script>
+<script src="api.js"></script>
+</body>
+</html>

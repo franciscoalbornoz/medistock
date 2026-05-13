@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Operador Logístico — MEDISTOCK</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--navy:#0B2140;--navy-light:#1A4080;--teal:#0D7C8C;--teal-light:#14A8BC;--teal-pale:#E3F6F9;--amber:#D4890A;--amber-pale:#FEF3C7;--green:#16A34A;--green-pale:#DCFCE7;--red:#DC2626;--red-pale:#FEE2E2;--white:#fff;--off-white:#F7FAFC;--grey-1:#EEF2F7;--grey-2:#C8D4E3;--grey-3:#8CA0B8;--text:#1A2B42;--text-soft:#4A637A;--shadow-sm:0 2px 8px rgba(11,33,64,.10);--shadow-md:0 8px 28px rgba(11,33,64,.14);--radius:12px;--t:.28s cubic-bezier(.25,.8,.25,1);--sb:240px;--sb-color:#0B3030}
+    body{font-family:'DM Sans',sans-serif;color:var(--text);background:var(--off-white);display:flex;min-height:100vh}
+    .sidebar{width:var(--sb);background:var(--sb-color);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100}
+    .sb-logo{padding:18px 16px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;text-decoration:none}
+    .sb-logo-icon{width:32px;height:32px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);border-radius:8px;display:flex;align-items:center;justify-content:center}
+    .sb-logo-icon svg{width:16px;height:16px;fill:white}
+    .sln{font-family:'DM Serif Display',serif;font-size:15px;color:white}.sln span{color:var(--teal-light)}
+    .sls{font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.08em}
+    .sb-role{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+    .srb{background:rgba(13,124,140,.25);border:1px solid rgba(13,124,140,.4);border-radius:8px;padding:8px 11px;display:flex;align-items:center;gap:9px}
+    .sri{font-size:18px}.srn{font-size:12.5px;font-weight:700;color:white}.srd{font-size:10px;color:rgba(255,255,255,.4);margin-top:1px}
+    .sb-nav{flex:1;padding:10px 8px;overflow-y:auto}
+    .sb-sec{font-size:9px;font-weight:700;color:rgba(255,255,255,.3);letter-spacing:.1em;text-transform:uppercase;padding:10px 10px 5px}
+    .sb-lnk{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:8px;font-size:13px;font-weight:500;color:rgba(255,255,255,.6);transition:all var(--t);margin-bottom:1px;cursor:pointer;text-decoration:none}
+    .sb-lnk:hover{background:rgba(255,255,255,.07);color:white}
+    .sb-lnk.active{background:rgba(13,124,140,.35);color:var(--teal-light)}
+    .sl-i{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+    .sl-b{margin-left:auto;background:var(--red);color:white;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px}
+    .sb-foot{padding:12px 14px;border-top:1px solid rgba(255,255,255,.08)}
+    .sb-out{display:flex;align-items:center;gap:7px;font-size:12.5px;color:rgba(255,255,255,.4);cursor:pointer;padding:7px 10px;border-radius:7px;transition:all var(--t);background:none;border:none;width:100%;font-family:'DM Sans',sans-serif}
+    .sb-out:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.7)}
+    .main{margin-left:var(--sb);flex:1}
+    .topbar{background:white;border-bottom:1px solid var(--grey-1);padding:0 26px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:90;box-shadow:var(--shadow-sm)}
+    .topbar-title{font-size:15px;font-weight:700;color:var(--navy)}
+    .topbar-r{display:flex;align-items:center;gap:10px}
+    .nb{position:relative;width:32px;height:32px;background:var(--grey-1);border:none;border-radius:7px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center}
+    .nd{position:absolute;top:4px;right:4px;width:7px;height:7px;background:var(--red);border-radius:50%;border:2px solid white}
+    .btn-s{padding:6px 13px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all var(--t);display:inline-flex;align-items:center;gap:5px}
+    .bp{background:linear-gradient(135deg,var(--navy),var(--navy-light));color:white}
+    .bo{background:white;border:1.5px solid var(--grey-2);color:var(--text-soft)}
+    .content{padding:24px 26px}
+    .ps{display:none}.ps.active{display:block;animation:fu .3s ease}
+    @keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    .ph{margin-bottom:20px}
+    .ph-e{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+    .ph h1{font-family:'DM Serif Display',serif;font-size:26px;color:var(--navy)}
+    .ph p{font-size:13px;color:var(--text-soft);margin-top:4px}
+    .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}
+    .sc{background:white;border-radius:var(--radius);border:1.5px solid var(--grey-1);padding:16px}
+    .sc-top{display:flex;justify-content:space-between;align-items:start;margin-bottom:10px}
+    .sc-ic{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px}
+    .ic-t{background:var(--teal-pale)}.ic-a{background:var(--amber-pale)}.ic-g{background:var(--green-pale)}.ic-r{background:var(--red-pale)}
+    .sc-tag{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:5px}
+    .tu{background:var(--green-pale);color:var(--green)}.td{background:var(--amber-pale);color:var(--amber)}
+    .sc-v{font-family:'DM Serif Display',serif;font-size:24px;color:var(--navy)}
+    .sc-l{font-size:12px;color:var(--text-soft);margin-top:2px}
+    .card{background:white;border-radius:var(--radius);border:1.5px solid var(--grey-1);overflow:hidden;margin-bottom:16px}
+    .ch{padding:13px 18px;border-bottom:1px solid var(--grey-1);display:flex;justify-content:space-between;align-items:center}
+    .ch h3{font-size:14px;font-weight:700;color:var(--navy)}
+    .ch p{font-size:11.5px;color:var(--text-soft);margin-top:1px}
+    table{width:100%;border-collapse:collapse}
+    th{text-align:left;font-size:10px;font-weight:700;color:var(--grey-3);letter-spacing:.07em;text-transform:uppercase;padding:9px 16px;background:var(--grey-1)}
+    td{padding:11px 16px;font-size:13px;border-bottom:1px solid var(--grey-1);color:var(--text-soft)}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:var(--off-white)}
+    .tb{font-weight:600;color:var(--navy)}
+    .bx{display:inline-flex;align-items:center;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:12px}
+    .bg{background:var(--green-pale);color:var(--green)}.ba{background:var(--amber-pale);color:var(--amber)}.br{background:var(--red-pale);color:var(--red)}.bt{background:var(--teal-pale);color:var(--teal)}.bb{background:#EEF2FF;color:#4F46E5}
+    .urgency-bar{display:flex;gap:6px;padding:14px 18px;border-bottom:1px solid var(--grey-1)}
+    .ub{padding:5px 14px;border-radius:20px;font-size:12.5px;font-weight:600;cursor:pointer;border:1.5px solid var(--grey-2);background:white;color:var(--text-soft);transition:all var(--t)}
+    .ub.active,.ub:hover{border-color:var(--navy);background:var(--navy);color:white}
+    .orden-row{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--grey-1);transition:background var(--t)}
+    .orden-row:last-child{border-bottom:none}
+    .orden-row:hover{background:var(--off-white)}
+    .or-priority{width:4px;height:52px;border-radius:2px;flex-shrink:0}
+    .prio-alta{background:var(--red)}.prio-media{background:var(--amber)}.prio-baja{background:var(--teal)}
+    .or-info{flex:1}
+    .or-title{font-size:14px;font-weight:700;color:var(--navy)}
+    .or-sub{font-size:12px;color:var(--text-soft);margin-top:2px}
+    .or-tags{display:flex;gap:6px;margin-top:6px}
+    .or-right{text-align:right;min-width:100px}
+    .or-time{font-size:13px;font-weight:700;color:var(--navy)}
+    .or-date{font-size:11.5px;color:var(--grey-3);margin-top:2px}
+    .btn-desp{padding:7px 14px;background:var(--teal);color:white;border:none;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background var(--t);margin-top:6px}
+    .btn-desp:hover{background:var(--teal-light)}
+    .btn-desp.done{background:var(--green)}
+    .two-c{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    @media(max-width:900px){.sg{grid-template-columns:repeat(2,1fr)}.two-c{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="inicio.html" class="sb-logo">
+    <div class="sb-logo-icon"><svg viewBox="0 0 24 24"><path d="M11 3H13V8H18V10H13V22H11V10H6V8H11V3Z"/></svg></div>
+    <div><div class="sln">MEDI<span>STOCK</span></div><div class="sls">Logística</div></div>
+  </a>
+  <div class="sb-role">
+    <div class="srb"><span class="sri">📦</span><div><div class="srn">Operador Logístico</div><div class="srd">Bodega · Despacho · Picking</div></div></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-sec">Operaciones</div>
+    <a class="sb-lnk active" onclick="show('ordenes')"><span class="sl-i">📋</span>Órdenes prioritarias<span class="sl-b">4</span></a>
+    <a class="sb-lnk" onclick="show('picking')"><span class="sl-i">🗂️</span>Picking del día</a>
+    <a class="sb-lnk" onclick="show('despacho')"><span class="sl-i">🚚</span>Despachos activos<span class="sl-b">2</span></a>
+    <div class="sb-sec">Inventario</div>
+    <a class="sb-lnk" onclick="show('inventario')"><span class="sl-i">📦</span>Inventario bodega</a>
+    <a class="sb-lnk" onclick="show('alertas')"><span class="sl-i">⚠️</span>Alertas de stock<span class="sl-b">3</span></a>
+  </nav>
+  <div class="sb-foot"><button class="sb-out" onclick="location.href='inicio.html'">🚪 Salir</button></div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title" id="tt">Órdenes prioritarias</span>
+    <div class="topbar-r">
+      <button class="nb">🔔<span class="nd"></span></button>
+      <button class="btn-s bp" onclick="show('inventario')">📦 Ver inventario</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- ÓRDENES PRIORITARIAS -->
+    <div class="ps active" id="sec-ordenes">
+      <div class="ph"><div class="ph-e">Cola de trabajo</div><h1>Órdenes prioritarias</h1><p>Clasificadas por urgencia médica</p></div>
+      <div class="sg">
+        <div class="sc"><div class="sc-top"><div class="sc-ic ic-r">🚨</div><span class="sc-tag tu">Hoy</span></div><div class="sc-v">4</div><div class="sc-l">Órdenes urgentes</div></div>
+        <div class="sc"><div class="sc-top"><div class="sc-ic ic-a">⏳</div><span class="sc-tag td">En picking</span></div><div class="sc-v">2</div><div class="sc-l">En preparación</div></div>
+        <div class="sc"><div class="sc-top"><div class="sc-ic ic-t">🚚</div><span class="sc-tag tu">↑ 8h</span></div><div class="sc-v">3</div><div class="sc-l">En despacho</div></div>
+        <div class="sc"><div class="sc-top"><div class="sc-ic ic-g">✅</div></div><div class="sc-v">11</div><div class="sc-l">Entregadas hoy</div></div>
+      </div>
+      <div class="card">
+        <div class="ch"><div><h3>Cola de órdenes</h3><p>Ordenadas por prioridad médica</p></div></div>
+        <div class="urgency-bar">
+          <button class="ub active">Todas</button>
+          <button class="ub">🔴 Urgente</button>
+          <button class="ub">🟡 Normal</button>
+          <button class="ub">🟢 Programado</button>
+        </div>
+        <div>
+          <div class="orden-row">
+            <div class="or-priority prio-alta"></div>
+            <div class="or-info">
+              <div class="or-title">MS-8821 — Clínica Las Condes</div>
+              <div class="or-sub">Monitor signos ×3 · Catéter IV 18G ×200 · Jeringas 5mL ×1000</div>
+              <div class="or-tags"><span class="bx br">🚨 Urgente UCI</span><span class="bx ba">3 productos</span></div>
+            </div>
+            <div class="or-right">
+              <div class="or-time">Express</div>
+              <div class="or-date">Hoy 14:00</div>
+              <button class="btn-desp" onclick="this.textContent='✓ Iniciando';this.classList.add('done')">Preparar</button>
+            </div>
+          </div>
+          <div class="orden-row">
+            <div class="or-priority prio-alta"></div>
+            <div class="or-info">
+              <div class="or-title">MS-8820 — Hospital FACH</div>
+              <div class="or-sub">Solución fisiológica ×120 · Electrodos ECG ×500</div>
+              <div class="or-tags"><span class="bx br">🚨 Urgente UCI</span><span class="bx ba">2 productos</span></div>
+            </div>
+            <div class="or-right">
+              <div class="or-time">Express</div>
+              <div class="or-date">Hoy 15:30</div>
+              <button class="btn-desp" onclick="this.textContent='✓ Iniciando';this.classList.add('done')">Preparar</button>
+            </div>
+          </div>
+          <div class="orden-row">
+            <div class="or-priority prio-media"></div>
+            <div class="or-info">
+              <div class="or-title">MS-8819 — Red Salud UC</div>
+              <div class="or-sub">Guantes nitrilo ×50 cajas · Alcohol 70% ×30L</div>
+              <div class="or-tags"><span class="bx ba">⚠ Normal</span><span class="bx bt">2 productos</span></div>
+            </div>
+            <div class="or-right">
+              <div class="or-time">Normal</div>
+              <div class="or-date">Mañana 09:00</div>
+              <button class="btn-desp" onclick="this.textContent='✓ Iniciando';this.classList.add('done')">Preparar</button>
+            </div>
+          </div>
+          <div class="orden-row">
+            <div class="or-priority prio-baja"></div>
+            <div class="or-info">
+              <div class="or-title">MS-8818 — Clínica Bicentenario</div>
+              <div class="or-sub">Apósito Hidrocoloide ×20 cajas · Torniquetes ×100</div>
+              <div class="or-tags"><span class="bx bt">📅 Programado</span><span class="bx ba">2 productos</span></div>
+            </div>
+            <div class="or-right">
+              <div class="or-time">Normal</div>
+              <div class="or-date">30-03-2026</div>
+              <button class="btn-desp" onclick="this.textContent='✓ Iniciando';this.classList.add('done')">Preparar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PICKING -->
+    <div class="ps" id="sec-picking">
+      <div class="ph"><div class="ph-e">Preparación</div><h1>Picking del día</h1><p>Lista de recolección para despachos de hoy</p></div>
+      <div class="card">
+        <div class="ch"><h3>Lista de picking — 28/03/2026</h3><button class="btn-s bp">🖨️ Imprimir lista</button></div>
+        <table>
+          <thead><tr><th>SKU</th><th>Producto</th><th>Ubicación</th><th>Orden</th><th>Cantidad</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td>MS-MON-0089</td><td class="tb">Monitor OMRON HEM-7322</td><td>Bdg-A · Estante 3B</td><td>MS-8821</td><td>3 uds</td><td><span class="bx ba">Pendiente</span></td></tr>
+            <tr><td>MS-DES-0214</td><td class="tb">Catéter IV 18G</td><td>Bdg-A · Estante 1A</td><td>MS-8821</td><td>4 cajas (200u)</td><td><span class="bx ba">Pendiente</span></td></tr>
+            <tr><td>MS-DES-0099</td><td class="tb">Jeringas Insulina 1mL</td><td>Bdg-B · Estante 2C</td><td>MS-8821</td><td>10 cajas (1000u)</td><td><span class="bx bg">✓ Recogido</span></td></tr>
+            <tr><td>MS-FAR-0220</td><td class="tb">Solución Fisiológica 500mL</td><td>Bdg-C · Zona Fría</td><td>MS-8820</td><td>10 cajas (120u)</td><td><span class="bx ba">Pendiente</span></td></tr>
+            <tr><td>MS-DIA-0088</td><td class="tb">Electrodos ECG 10u</td><td>Bdg-A · Estante 4D</td><td>MS-8820</td><td>50 cajas (500u)</td><td><span class="bx bg">✓ Recogido</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DESPACHO -->
+    <div class="ps" id="sec-despacho">
+      <div class="ph"><div class="ph-e">Tracking</div><h1>Despachos activos</h1><p>Pedidos en camino con número de seguimiento Shippo</p></div>
+      <div class="card">
+        <div class="ch"><h3>En tránsito</h3></div>
+        <table>
+          <thead><tr><th>Orden</th><th>Destino</th><th>Courier</th><th>Tracking Shippo</th><th>ETA</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td class="tb">MS-8817</td><td>Clínica Las Condes</td><td>Chilexpress</td><td><code style="font-size:12px;background:var(--grey-1);padding:2px 7px;border-radius:4px">SHIP-4821XC</code></td><td>Hoy 16:00</td><td><span class="bx ba">En camino</span></td></tr>
+            <tr><td class="tb">MS-8815</td><td>Hospital del Trabajador</td><td>Starken</td><td><code style="font-size:12px;background:var(--grey-1);padding:2px 7px;border-radius:4px">SHIP-4801SK</code></td><td>Hoy 17:30</td><td><span class="bx ba">En camino</span></td></tr>
+            <tr><td class="tb">MS-8812</td><td>Red Salud UC</td><td>Chilexpress</td><td><code style="font-size:12px;background:var(--grey-1);padding:2px 7px;border-radius:4px">SHIP-4799XC</code></td><td>Entregado</td><td><span class="bx bg">✓ Entregado</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- INVENTARIO -->
+    <div class="ps" id="sec-inventario">
+      <div class="ph"><div class="ph-e">Bodega</div><h1>Inventario</h1><p>Estado actual de la bodega Providencia</p></div>
+      <div class="card">
+        <div class="ch"><h3>Inventario bodega principal</h3><button class="btn-s bp">📥 Reportar entrada</button></div>
+        <table>
+          <thead><tr><th>SKU</th><th>Producto</th><th>Stock</th><th>Lote</th><th>Caducidad</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td>MS-DES-0101</td><td class="tb">Alcohol 70% 1L</td><td>120</td><td>LOT-2025A</td><td>2027-06</td><td><span class="bx bg">OK</span></td></tr>
+            <tr><td>MS-DES-0214</td><td class="tb">Catéter IV 18G Caja 50</td><td>40</td><td>LOT-2025B</td><td>2026-12</td><td><span class="bx bt">Normal</span></td></tr>
+            <tr><td>MS-EPP-0310</td><td class="tb">Guantes Nitrilo T/M</td><td>15</td><td>LOT-2024C</td><td>2026-08</td><td><span class="bx ba">⚠ Bajo</span></td></tr>
+            <tr><td>MS-MON-0089</td><td class="tb">Monitor OMRON HEM</td><td>4</td><td>N/A</td><td>N/A</td><td><span class="bx br">⛔ Crítico</span></td></tr>
+            <tr><td>MS-FAR-0220</td><td class="tb">Sol. Fisiológica 500mL</td><td>300</td><td>LOT-2025D</td><td>2027-06</td><td><span class="bx bg">OK</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ALERTAS -->
+    <div class="ps" id="sec-alertas">
+      <div class="ph"><div class="ph-e">Monitoreo</div><h1>Alertas de stock</h1><p>Productos que requieren reposición urgente</p></div>
+      <div class="card">
+        <div class="ch"><h3>Alertas activas</h3></div>
+        <table>
+          <thead><tr><th>SKU</th><th>Producto</th><th>Stock actual</th><th>Mín. requerido</th><th>Urgencia</th><th>Acción</th></tr></thead>
+          <tbody>
+            <tr><td>MS-MON-0089</td><td class="tb">Monitor OMRON HEM-7322</td><td style="color:var(--red);font-weight:700">4 uds</td><td>15 uds</td><td><span class="bx br">🚨 Crítico</span></td><td><button class="btn-s bp">Solicitar reposición</button></td></tr>
+            <tr><td>MS-EPP-0310</td><td class="tb">Guantes Nitrilo T/M</td><td style="color:var(--amber);font-weight:700">15 cajas</td><td>50 cajas</td><td><span class="bx ba">⚠ Bajo</span></td><td><button class="btn-s bp">Solicitar reposición</button></td></tr>
+            <tr><td>MS-DES-0214</td><td class="tb">Catéter IV 18G</td><td style="color:var(--amber);font-weight:700">40 cajas</td><td>60 cajas</td><td><span class="bx ba">⚠ Bajo</span></td><td><button class="btn-s bp">Solicitar reposición</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const TITLES={ordenes:'Órdenes prioritarias',picking:'Picking del día',despacho:'Despachos activos',inventario:'Inventario bodega',alertas:'Alertas de stock'};
+  function show(id){
+    document.querySelectorAll('.ps').forEach(s=>s.classList.remove('active'));
+    document.querySelectorAll('.sb-lnk').forEach(l=>l.classList.remove('active'));
+    document.getElementById('sec-'+id).classList.add('active');
+    document.getElementById('tt').textContent=TITLES[id]||id;
+    event?.target?.closest('.sb-lnk')?.classList.add('active');
+  }
+  document.querySelectorAll('.ub').forEach(b=>b.addEventListener('click',function(){document.querySelectorAll('.ub').forEach(x=>x.classList.remove('active'));this.classList.add('active')}));
+
+  function cerrarSesion() {
+    localStorage.removeItem('ms_access_token');
+    localStorage.removeItem('ms_refresh_token');
+    localStorage.removeItem('medistock_user');
+    localStorage.removeItem('medistock_cart');
+    window.location.href = 'inicio.html';
+  }
+  const _u = JSON.parse(localStorage.getItem('medistock_user') || 'null');
+  if (!_u) window.location.href = 'login.html';
+</script>
+<script src="api.js"></script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+╔══════════════════════════════════════════════════════════════════╗
+║            MEDSTOCK — GUÍA DE INSTALACIÓN Y USO                 ║
+║                  Lee esto antes de empezar                       ║
+╚══════════════════════════════════════════════════════════════════╝
+
+Este sistema tiene DOS partes:
+  1. XAMPP  →  corre MySQL y phpMyAdmin (tu base de datos)
+  2. Python  →  el servidor que conecta el sitio web con MySQL
+
+No necesitas Django, Node.js, ni Postman.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PASO 1 — INSTALAR PYTHON (solo la primera vez)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Descarga Python desde: https://www.python.org/downloads/
+2. Al instalar, MARCA la casilla "Add Python to PATH"  ← importante
+3. Haz clic en "Install Now"
+4. Cierra y vuelve a abrir cualquier ventana de comandos
+
+Para verificar que quedó bien:
+   Abre CMD → escribe: python --version
+   Debe mostrar algo como: Python 3.12.x
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PASO 2 — CONFIGURAR XAMPP Y LA BASE DE DATOS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Abre XAMPP Control Panel
+2. Haz clic en START para: Apache y MySQL
+   (ambos deben quedar en verde)
+
+3. Abre tu navegador y ve a: http://localhost/phpmyadmin
+
+4. En phpMyAdmin:
+   a) Haz clic en "Nueva" (panel izquierdo)
+   b) Nombre de la base de datos: medistock
+   c) Cotejamiento: utf8mb4_general_ci
+   d) Clic en "Crear"
+
+5. Con la base de datos "medistock" seleccionada:
+   a) Haz clic en la pestaña "Importar"
+   b) Haz clic en "Seleccionar archivo"
+   c) Selecciona el archivo: base_datos.sql  (está en esta carpeta)
+   d) Clic en "Importar" (botón al fondo)
+   e) Debe decir "Importación finalizada con éxito"
+
+¡Listo! Ya tienes los productos, stock y usuarios de prueba.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PASO 3 — INICIAR EL SISTEMA (cada vez que quieras usarlo)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Cada vez que quieras usar MediStock, haz esto en orden:
+
+  1. Abre XAMPP → inicia Apache y MySQL (como en el paso 2)
+
+  2. Haz doble clic en: INICIAR.bat
+     - La primera vez instala las librerías de Python (tarda ~1 min)
+     - Luego muestra: "Iniciando servidor MediStock en http://localhost:8000"
+     - Deja esa ventana abierta mientras usas el sistema
+
+  3. Abre tu navegador y abre el archivo: login.html
+     (puedes hacer doble clic en él o arrastrar al navegador)
+
+  4. Inicia sesión con las cuentas de prueba:
+     Email: JEISONLOPEZ@GMAIL.COM   Contraseña: CONTRASENAXDXD
+     Email: MARI@GMAIL.COM          Contraseña: MARIMBA123
+
+  5. Para detener el servidor: cierra la ventana del INICIAR.bat
+     o presiona Ctrl+C dentro de ella.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CÓMO AGREGAR O EDITAR PRODUCTOS (desde phpMyAdmin)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+El catálogo se actualiza SOLO al agregar/editar en phpMyAdmin.
+No necesitas reiniciar nada — recarga la página del catálogo y ya.
+
+Para agregar un producto nuevo:
+
+  1. Ve a: http://localhost/phpmyadmin
+     Selecciona la BD "medistock"
+
+  2. Tabla "producto" → Insertar:
+     - nombre_producto: el nombre del producto
+     - descripcion: descripción larga
+     - categoria_id: 1=Jeringas  2=Sueros  3=Termómetros
+     - stock_minimo: cuántas unidades mínimas antes de alerta (ej: 10)
+     - imagen_nombre: nombre del archivo de imagen (ver más abajo)
+
+  3. Tabla "precio" → Insertar:
+     - id_producto: el mismo número que aparece en el producto creado
+     - precio_base: precio de costo (referencia interna)
+     - precio_venta: precio que ve el cliente en la tienda
+
+  4. Tabla "stock" → Insertar:
+     - id_lote: un número único (ej: 9001, 9002...)
+     - id_producto: el id del producto
+     - fecha_vencimiento: en formato AAAA-MM-DD (ej: 2028-06-30)
+     - cantidad: cuántas unidades hay en este lote
+     - ubicacion: Sucursal_Providencia / Sucursal_Centro / Sucursal_Sur
+
+  Cuando el cliente compra, el stock se descuenta automáticamente
+  usando el lote que vence primero (sistema FEFO).
+
+Para agregar imagen a un producto:
+  - Copia el archivo de imagen (JPG o PNG) a la carpeta "imagenes/"
+    que está dentro de esta misma carpeta
+  - En la tabla "producto", en el campo "imagen_nombre" pon el nombre
+    del archivo, ej: jeringa.jpeg
+  - El catálogo la mostrará automáticamente al recargar
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CÓMO FUNCIONA EL CARRITO Y LA COMPRA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Sin login:  el carrito se guarda en el navegador (sesión local).
+Con login:  el carrito se guarda en la base de datos MySQL.
+
+Al hacer clic en "Confirmar compra":
+  1. El servidor verifica que hay stock suficiente
+  2. Crea una orden en la tabla "ordenes"
+  3. Descuenta el stock automáticamente de la tabla "stock"
+  4. Vacía el carrito
+  5. Puedes ver las órdenes en phpMyAdmin → tabla "ordenes"
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ARCHIVOS DE ESTA CARPETA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  main.py              → el servidor Python (FastAPI + MySQL)
+  api.js               → conecta los HTML con el servidor
+  base_datos.sql       → importa esto en phpMyAdmin (solo la primera vez)
+  INICIAR.bat          → doble clic para arrancar el sistema
+  TUTORIAL.txt         → este archivo
+  login.html           → página de inicio de sesión
+  catalogo.html        → la tienda con carrito
+  inicio.html          → página principal
+  Registro.html        → registro de nuevos usuarios
+  dashboard-*.html     → paneles por rol
+  boleta.html          → confirmación de compra
+  imagenes/            → carpeta con imágenes de productos
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SOLUCIÓN DE PROBLEMAS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problema: Al abrir login.html no funciona el botón de ingresar
+  → Verifica que la ventana de INICIAR.bat esté abierta y diga
+    "Uvicorn running on http://127.0.0.1:8000"
+  → Verifica que XAMPP tenga MySQL en verde
+
+Problema: INICIAR.bat dice "Python no encontrado"
+  → Instala Python marcando "Add Python to PATH"
+  → Reinicia el computador después de instalar
+
+Problema: Error al importar base_datos.sql
+  → Verifica que creaste la base de datos llamada exactamente "medistock"
+  → Vuelve a intentar la importación
+
+Problema: Los productos no aparecen en el catálogo
+  → Verifica que la tabla "precio" tenga un registro por cada producto
+  → Verifica que la tabla "stock" tenga al menos un lote con cantidad > 0
+
+Problema: "Access denied for user 'root'"
+  → En XAMPP tu MySQL usa usuario root sin contraseña por defecto
+  → Si pusiste contraseña al MySQL, edita main.py línea 27:
+    password='TU_CONTRASEÑA_AQUI'
+
+Ver todos los endpoints de la API (documentación automática):
+  → Con el servidor corriendo, ve a: http://localhost:8000/docs
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+RESUMEN ULTRA RÁPIDO (para cuando ya lo sabes todo)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. XAMPP → Apache ON + MySQL ON
+  2. Doble clic en INICIAR.bat
+  3. Abrir login.html en el navegador
+  4. ¡Listo!
+
+Para agregar productos: phpMyAdmin → medistock → producto + precio + stock
+El stock baja solo al comprar. El catálogo se actualiza al recargar.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Analista de Finanzas — MEDISTOCK</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--navy:#0B2140;--navy-light:#1A4080;--teal:#0D7C8C;--teal-light:#14A8BC;--teal-pale:#E3F6F9;--amber:#D4890A;--amber-pale:#FEF3C7;--green:#16A34A;--green-pale:#DCFCE7;--red:#DC2626;--red-pale:#FEE2E2;--purple:#7C3AED;--purple-pale:#EDE9FE;--white:#fff;--off-white:#F7FAFC;--grey-1:#EEF2F7;--grey-2:#C8D4E3;--grey-3:#8CA0B8;--text:#1A2B42;--text-soft:#4A637A;--shadow-sm:0 2px 8px rgba(11,33,64,.10);--shadow-md:0 8px 28px rgba(11,33,64,.14);--radius:12px;--t:.28s cubic-bezier(.25,.8,.25,1);--sb:240px;--sb-color:#1A1040}
+    body{font-family:'DM Sans',sans-serif;color:var(--text);background:var(--off-white);display:flex;min-height:100vh}
+    .sidebar{width:var(--sb);background:var(--sb-color);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100}
+    .sb-logo{padding:18px 16px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;text-decoration:none}
+    .sb-logo-icon{width:32px;height:32px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);border-radius:8px;display:flex;align-items:center;justify-content:center}
+    .sb-logo-icon svg{width:16px;height:16px;fill:white}
+    .sln{font-family:'DM Serif Display',serif;font-size:15px;color:white}.sln span{color:var(--teal-light)}
+    .sls{font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.08em}
+    .sb-role{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+    .srb{background:rgba(124,58,237,.25);border:1px solid rgba(124,58,237,.35);border-radius:8px;padding:8px 11px;display:flex;align-items:center;gap:9px}
+    .sri{font-size:18px}.srn{font-size:12.5px;font-weight:700;color:white}.srd{font-size:10px;color:rgba(255,255,255,.4);margin-top:1px}
+    .sb-nav{flex:1;padding:10px 8px;overflow-y:auto}
+    .sb-sec{font-size:9px;font-weight:700;color:rgba(255,255,255,.3);letter-spacing:.1em;text-transform:uppercase;padding:10px 10px 5px}
+    .sb-lnk{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:8px;font-size:13px;font-weight:500;color:rgba(255,255,255,.6);transition:all var(--t);margin-bottom:1px;cursor:pointer;text-decoration:none}
+    .sb-lnk:hover{background:rgba(255,255,255,.07);color:white}
+    .sb-lnk.active{background:rgba(124,58,237,.25);color:#C4B5FD}
+    .sl-i{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+    .sl-b{margin-left:auto;background:var(--red);color:white;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px}
+    .sb-foot{padding:12px 14px;border-top:1px solid rgba(255,255,255,.08)}
+    .sb-out{display:flex;align-items:center;gap:7px;font-size:12.5px;color:rgba(255,255,255,.4);cursor:pointer;padding:7px 10px;border-radius:7px;transition:all var(--t);background:none;border:none;width:100%;font-family:'DM Sans',sans-serif}
+    .sb-out:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.7)}
+    .main{margin-left:var(--sb);flex:1}
+    .topbar{background:white;border-bottom:1px solid var(--grey-1);padding:0 26px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:90;box-shadow:var(--shadow-sm)}
+    .topbar-title{font-size:15px;font-weight:700;color:var(--navy)}
+    .topbar-r{display:flex;align-items:center;gap:10px}
+    .nb{width:32px;height:32px;background:var(--grey-1);border:none;border-radius:7px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center}
+    .btn-s{padding:6px 13px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all var(--t);display:inline-flex;align-items:center;gap:5px}
+    .bp{background:linear-gradient(135deg,var(--navy),var(--navy-light));color:white}
+    .content{padding:24px 26px}
+    .ps{display:none}.ps.active{display:block;animation:fu .3s ease}
+    @keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    .ph{margin-bottom:20px}
+    .ph-e{font-size:11px;font-weight:700;color:var(--purple);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+    .ph h1{font-family:'DM Serif Display',serif;font-size:26px;color:var(--navy)}
+    .ph p{font-size:13px;color:var(--text-soft);margin-top:4px}
+    .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}
+    .sc{background:white;border-radius:var(--radius);border:1.5px solid var(--grey-1);padding:16px}
+    .sc-top{display:flex;justify-content:space-between;align-items:start;margin-bottom:10px}
+    .sc-ic{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px}
+    .ic-t{background:var(--teal-pale)}.ic-a{background:var(--amber-pale)}.ic-g{background:var(--green-pale)}.ic-p{background:var(--purple-pale)}
+    .sc-tag{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:5px}
+    .tu{background:var(--green-pale);color:var(--green)}.td{background:var(--red-pale);color:var(--red)}
+    .sc-v{font-family:'DM Serif Display',serif;font-size:24px;color:var(--navy)}
+    .sc-l{font-size:12px;color:var(--text-soft);margin-top:2px}
+    .card{background:white;border-radius:var(--radius);border:1.5px solid var(--grey-1);overflow:hidden;margin-bottom:16px}
+    .ch{padding:13px 18px;border-bottom:1px solid var(--grey-1);display:flex;justify-content:space-between;align-items:center}
+    .ch h3{font-size:14px;font-weight:700;color:var(--navy)}
+    table{width:100%;border-collapse:collapse}
+    th{text-align:left;font-size:10px;font-weight:700;color:var(--grey-3);letter-spacing:.07em;text-transform:uppercase;padding:9px 16px;background:var(--grey-1)}
+    td{padding:11px 16px;font-size:13px;border-bottom:1px solid var(--grey-1);color:var(--text-soft)}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:var(--off-white)}
+    .tb{font-weight:600;color:var(--navy)}
+    .bx{display:inline-flex;align-items:center;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:12px}
+    .bg{background:var(--green-pale);color:var(--green)}.ba{background:var(--amber-pale);color:var(--amber)}.br{background:var(--red-pale);color:var(--red)}.bt{background:var(--teal-pale);color:var(--teal)}.bp2{background:var(--purple-pale);color:var(--purple)}
+    .two-c{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    /* Mini bar chart */
+    .bar-chart{padding:16px 18px}
+    .bc-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+    .bc-label{width:80px;font-size:12px;color:var(--text-soft);flex-shrink:0}
+    .bc-bar{flex:1;height:22px;background:var(--grey-1);border-radius:5px;overflow:hidden}
+    .bc-fill{height:100%;border-radius:5px;display:flex;align-items:center;padding-left:8px;font-size:11px;font-weight:700;color:white;background:linear-gradient(90deg,var(--navy),var(--teal))}
+    .bc-val{width:60px;font-size:12.5px;font-weight:700;color:var(--navy);text-align:right;flex-shrink:0}
+    /* conciliacion */
+    .conc-item{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--grey-1)}
+    .conc-item:last-child{border-bottom:none}
+    .ci-left{display:flex;align-items:center;gap:12px}
+    .ci-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+    .ci-name{font-size:13.5px;font-weight:600;color:var(--navy)}
+    .ci-ref{font-size:11.5px;color:var(--grey-3);margin-top:1px}
+    .ci-amount{font-size:14px;font-weight:700;color:var(--navy)}
+    .btn-conf{padding:5px 12px;background:var(--green);color:white;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .btn-conf:hover{background:#15803D}
+    .btn-conf.done{background:var(--green-pale);color:var(--green);border:1.5px solid var(--green);cursor:default}
+    @media(max-width:900px){.sg{grid-template-columns:repeat(2,1fr)}.two-c{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="inicio.html" class="sb-logo">
+    <div class="sb-logo-icon"><svg viewBox="0 0 24 24"><path d="M11 3H13V8H18V10H13V22H11V10H6V8H11V3Z"/></svg></div>
+    <div><div class="sln">MEDI<span>STOCK</span></div><div class="sls">Finanzas</div></div>
+  </a>
+  <div class="sb-role">
+    <div class="srb"><span class="sri">📊</span><div><div class="srn">Analista de Finanzas</div><div class="srd">Contabilidad · Conciliación</div></div></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-sec">Finanzas</div>
+    <a class="sb-lnk active" onclick="show('resumen')"><span class="sl-i">📊</span>Resumen financiero</a>
+    <a class="sb-lnk" onclick="show('pagos')"><span class="sl-i">💳</span>Pagos recibidos</a>
+    <a class="sb-lnk" onclick="show('conciliacion')"><span class="sl-i">🔄</span>Conciliación<span class="sl-b">4</span></a>
+    <a class="sb-lnk" onclick="show('facturas')"><span class="sl-i">📄</span>Facturación</a>
+    <div class="sb-sec">Reportes</div>
+    <a class="sb-lnk" onclick="show('reportes')"><span class="sl-i">📈</span>Reportes mensuales</a>
+    <a class="sb-lnk" onclick="show('aseguradoras')"><span class="sl-i">🏦</span>Aseguradoras</a>
+  </nav>
+  <div class="sb-foot"><button class="sb-out" onclick="location.href='inicio.html'">🚪 Salir</button></div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title" id="tt">Resumen financiero</span>
+    <div class="topbar-r">
+      <button class="nb">🔔</button>
+      <button class="btn-s bp" onclick="show('reportes')">📈 Exportar reporte</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- RESUMEN -->
+    <div class="ps active" id="sec-resumen">
+      <div class="ph"><div class="ph-e">Dashboard financiero</div><h1>Resumen del mes</h1><p>Marzo 2026 — Indicadores clave</p></div>
+      <div class="sg">
+        <div class="sc"><div class="sc-top"><div class="sc-ic ic-g">💰</div><span class="sc-tag tu">↑ 18%</span></div><div class="sc-v">$48.2M</div><div class="sc-l">Ingresos marzo</div></div>
+        <div class="sc"><div class="sc-top"><div class="sc-ic ic-t">✅</div><span class="sc-tag tu">92%</span></div><div class="sc-v">$44.3M</div><div class="sc-l">Cobros conciliados</div></div>
+        <div class="sc"><div class="sc-top"><div class="sc-ic ic-a">⏳</div><span class="sc-tag td">4 pendientes</span></div><div class="sc-v">$3.9M</div><div class="sc-l">Por conciliar</div></div>
+        <div class="sc"><div class="sc-top"><div class="sc-ic ic-p">📄</div><span class="sc-tag tu">↑ 8</span></div><div class="sc-v">47</div><div class="sc-l">Facturas emitidas</div></div>
+      </div>
+      <div class="two-c">
+        <div class="card">
+          <div class="ch"><h3>Ingresos por mes (2026)</h3></div>
+          <div class="bar-chart">
+            <div class="bc-row"><span class="bc-label">Enero</span><div class="bc-bar"><div class="bc-fill" style="width:60%">$34.1M</div></div><span class="bc-val">$34.1M</span></div>
+            <div class="bc-row"><span class="bc-label">Febrero</span><div class="bc-bar"><div class="bc-fill" style="width:72%">$40.8M</div></div><span class="bc-val">$40.8M</span></div>
+            <div class="bc-row"><span class="bc-label">Marzo</span><div class="bc-bar"><div class="bc-fill" style="width:85%">$48.2M</div></div><span class="bc-val">$48.2M</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><h3>Últimas transacciones</h3></div>
+          <table>
+            <thead><tr><th>Referencia</th><th>Cliente</th><th>Monto</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td class="tb">TBK-1213</td><td>C. Final (Webpay)</td><td>$4.748</td><td><span class="bx bg">✓</span></td></tr>
+              <tr><td class="tb">TRF-4821</td><td>Clínica Las Condes</td><td>$4.200.000</td><td><span class="bx bg">✓</span></td></tr>
+              <tr><td class="tb">TRF-4819</td><td>Hospital FACH</td><td>$1.800.000</td><td><span class="bx ba">Pendiente</span></td></tr>
+              <tr><td class="tb">SEG-001</td><td>Fonasa / Isapre</td><td>$620.000</td><td><span class="bx ba">Revisión</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGOS -->
+    <div class="ps" id="sec-pagos">
+      <div class="ph"><div class="ph-e">Tesorería</div><h1>Pagos recibidos</h1><p>Todos los cobros del período</p></div>
+      <div class="card">
+        <div class="ch"><h3>Registro de pagos — Marzo 2026</h3><button class="btn-s bp">📥 Exportar CSV</button></div>
+        <table>
+          <thead><tr><th>Fecha</th><th>Referencia</th><th>Cliente</th><th>Método</th><th>Monto</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td>28-03-2026</td><td class="tb">TBK-1213</td><td>Consumidor Final</td><td>Webpay Plus</td><td>$4.748</td><td><span class="bx bg">✓ Acreditado</span></td></tr>
+            <tr><td>27-03-2026</td><td class="tb">TRF-4821</td><td>Clínica Las Condes</td><td>Transferencia</td><td>$4.200.000</td><td><span class="bx bg">✓ Acreditado</span></td></tr>
+            <tr><td>25-03-2026</td><td class="tb">TRF-4819</td><td>Hospital FACH</td><td>Transferencia</td><td>$1.800.000</td><td><span class="bx ba">⏳ En proceso</span></td></tr>
+            <tr><td>22-03-2026</td><td class="tb">TBK-1201</td><td>Consumidor Final</td><td>Webpay Plus</td><td>$19.950</td><td><span class="bx bg">✓ Acreditado</span></td></tr>
+            <tr><td>20-03-2026</td><td class="tb">SEG-001</td><td>Isapre Consalud</td><td>Aseguradora</td><td>$620.000</td><td><span class="bx ba">⏳ Revisión</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CONCILIACIÓN -->
+    <div class="ps" id="sec-conciliacion">
+      <div class="ph"><div class="ph-e">Conciliación</div><h1>Pagos por conciliar</h1><p>Confirma las transferencias y pagos pendientes</p></div>
+      <div class="card">
+        <div class="ch"><div><h3>Pendientes de confirmación</h3></div></div>
+        <div>
+          <div class="conc-item">
+            <div class="ci-left">
+              <div class="ci-icon" style="background:var(--amber-pale)">🏦</div>
+              <div><div class="ci-name">Hospital FACH — Transferencia</div><div class="ci-ref">Ref: TRF-4819 · 25-03-2026 · Banco Estado</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px">
+              <div style="text-align:right"><div class="ci-amount">$1.800.000</div><div style="font-size:11.5px;color:var(--grey-3)">OC-421</div></div>
+              <button class="btn-conf" onclick="this.textContent='✓ Confirmado';this.classList.add('done');this.disabled=true">Confirmar</button>
+            </div>
+          </div>
+          <div class="conc-item">
+            <div class="ci-left">
+              <div class="ci-icon" style="background:var(--purple-pale)">🏥</div>
+              <div><div class="ci-name">Isapre Consalud — Pago aseguradora</div><div class="ci-ref">Ref: SEG-001 · 20-03-2026 · Paciente: J. Pérez</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px">
+              <div style="text-align:right"><div class="ci-amount">$620.000</div><div style="font-size:11.5px;color:var(--grey-3)">Cobertura 80%</div></div>
+              <button class="btn-conf" onclick="this.textContent='✓ Confirmado';this.classList.add('done');this.disabled=true">Confirmar</button>
+            </div>
+          </div>
+          <div class="conc-item">
+            <div class="ci-left">
+              <div class="ci-icon" style="background:var(--teal-pale)">💳</div>
+              <div><div class="ci-name">Red Salud UC — OC a 30 días</div><div class="ci-ref">Ref: TRF-4810 · Vence: 05-04-2026</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px">
+              <div style="text-align:right"><div class="ci-amount">$890.000</div><div style="font-size:11.5px;color:var(--grey-3)">OC-415</div></div>
+              <button class="btn-conf" onclick="this.textContent='✓ Confirmado';this.classList.add('done');this.disabled=true">Confirmar</button>
+            </div>
+          </div>
+          <div class="conc-item">
+            <div class="ci-left">
+              <div class="ci-icon" style="background:var(--red-pale)">⚠️</div>
+              <div><div class="ci-name">Clínica Bicentenario — OC vencida</div><div class="ci-ref">Ref: TRF-4798 · Venció: 20-03-2026 · 8 días atraso</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px">
+              <div style="text-align:right"><div class="ci-amount" style="color:var(--red)">$320.000</div><div style="font-size:11.5px;color:var(--red)">Mora</div></div>
+              <button class="btn-conf" style="background:var(--red)" onclick="this.textContent='✓ Ok';this.classList.add('done');this.disabled=true">Gestionar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FACTURAS -->
+    <div class="ps" id="sec-facturas">
+      <div class="ph"><div class="ph-e">Documentos</div><h1>Facturación electrónica</h1><p>Boletas y facturas emitidas</p></div>
+      <div class="card">
+        <div class="ch"><h3>Documentos tributarios</h3><a href="boleta.html" class="btn-s bp">📄 Ver última boleta</a></div>
+        <table>
+          <thead><tr><th>N° Doc.</th><th>Tipo</th><th>Cliente</th><th>Fecha</th><th>Monto neto</th><th>IVA</th><th>Total</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td class="tb">B-47382</td><td><span class="bx bt">Boleta</span></td><td>Consumidor Final</td><td>28-03</td><td>$3.989</td><td>$759</td><td>$4.748</td><td><span class="bx bg">✓ SII</span></td></tr>
+            <tr><td class="tb">F-12850</td><td><span class="bx bp2">Factura</span></td><td>Clínica Las Condes</td><td>27-03</td><td>$3.529.412</td><td>$670.588</td><td>$4.200.000</td><td><span class="bx bg">✓ SII</span></td></tr>
+            <tr><td class="tb">F-12848</td><td><span class="bx bp2">Factura</span></td><td>Hospital FACH</td><td>25-03</td><td>$1.512.605</td><td>$287.395</td><td>$1.800.000</td><td><span class="bx ba">Pendiente</span></td></tr>
+            <tr><td class="tb">B-44210</td><td><span class="bx bt">Boleta</span></td><td>Consumidor Final</td><td>22-03</td><td>$16.765</td><td>$3.185</td><td>$19.950</td><td><span class="bx bg">✓ SII</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- REPORTES -->
+    <div class="ps" id="sec-reportes">
+      <div class="ph"><div class="ph-e">Análisis</div><h1>Reportes financieros</h1><p>Exporta y analiza los datos del período</p></div>
+      <div class="two-c">
+        <div class="card" style="padding:24px">
+          <h3 style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:16px">Generar reporte</h3>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <select style="padding:9px 12px;border:1.5px solid var(--grey-2);border-radius:8px;font-size:13.5px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none"><option>Marzo 2026</option><option>Febrero 2026</option><option>Enero 2026</option></select>
+            <select style="padding:9px 12px;border:1.5px solid var(--grey-2);border-radius:8px;font-size:13.5px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none"><option>Todos los canales</option><option>Solo Webpay</option><option>Solo transferencias</option><option>Solo aseguradoras</option></select>
+            <button class="btn-s bp" style="width:100%;padding:11px;font-size:14px;justify-content:center">📥 Exportar CSV/Excel</button>
+          </div>
+        </div>
+        <div class="card" style="padding:24px">
+          <h3 style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:16px">Resumen Q1 2026</h3>
+          <div style="font-size:13.5px;color:var(--text-soft);line-height:2">
+            <div style="display:flex;justify-content:space-between"><span>Enero:</span><span style="font-weight:700;color:var(--navy)">$34.1M</span></div>
+            <div style="display:flex;justify-content:space-between"><span>Febrero:</span><span style="font-weight:700;color:var(--navy)">$40.8M</span></div>
+            <div style="display:flex;justify-content:space-between"><span>Marzo:</span><span style="font-weight:700;color:var(--navy)">$48.2M</span></div>
+            <div style="display:flex;justify-content:space-between;border-top:2px solid var(--grey-2);padding-top:8px;margin-top:4px"><span style="font-weight:700">Total Q1:</span><span style="font-weight:700;color:var(--green);font-size:16px">$123.1M</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ASEGURADORAS -->
+    <div class="ps" id="sec-aseguradoras">
+      <div class="ph"><div class="ph-e">Seguros</div><h1>Pagos de aseguradoras</h1><p>Conciliación con Fonasa, Isapres y mutualidades</p></div>
+      <div class="card">
+        <div class="ch"><h3>Estado de cobros a aseguradoras</h3></div>
+        <table>
+          <thead><tr><th>Aseguradora</th><th>Período</th><th>Paciente</th><th>Monto</th><th>Cobertura</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td class="tb">Fonasa</td><td>Mar 2026</td><td>Ana García</td><td>$420.000</td><td>70%</td><td><span class="bx bg">✓ Acreditado</span></td></tr>
+            <tr><td class="tb">Isapre Consalud</td><td>Mar 2026</td><td>Juan Pérez</td><td>$620.000</td><td>80%</td><td><span class="bx ba">⏳ Revisión</span></td></tr>
+            <tr><td class="tb">Isapre Banmédica</td><td>Feb 2026</td><td>María López</td><td>$340.000</td><td>75%</td><td><span class="bx bg">✓ Acreditado</span></td></tr>
+            <tr><td class="tb">Mutual de Seguridad</td><td>Mar 2026</td><td>Carlos Ruiz</td><td>$280.000</td><td>90%</td><td><span class="bx ba">⏳ Pendiente</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const T={resumen:'Resumen financiero',pagos:'Pagos recibidos',conciliacion:'Conciliación pendiente',facturas:'Facturación electrónica',reportes:'Reportes mensuales',aseguradoras:'Pagos de aseguradoras'};
+  function show(id){
+    document.querySelectorAll('.ps').forEach(s=>s.classList.remove('active'));
+    document.querySelectorAll('.sb-lnk').forEach(l=>l.classList.remove('active'));
+    document.getElementById('sec-'+id).classList.add('active');
+    document.getElementById('tt').textContent=T[id]||id;
+    event?.target?.closest('.sb-lnk')?.classList.add('active');
+  }
+
+  function cerrarSesion() {
+    localStorage.removeItem('ms_access_token');
+    localStorage.removeItem('ms_refresh_token');
+    localStorage.removeItem('medistock_user');
+    localStorage.removeItem('medistock_cart');
+    window.location.href = 'inicio.html';
+  }
+  const _u = JSON.parse(localStorage.getItem('medistock_user') || 'null');
+  if (!_u) window.location.href = 'login.html';
+</script>
+<script src="api.js"></script>
+</body>
+</html>

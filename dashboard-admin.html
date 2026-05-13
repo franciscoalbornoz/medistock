@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Administrador — MEDISTOCK</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--navy:#0B2140;--navy-light:#1A4080;--teal:#0D7C8C;--teal-light:#14A8BC;--teal-pale:#E3F6F9;--amber:#D4890A;--amber-pale:#FEF3C7;--green:#16A34A;--green-pale:#DCFCE7;--red:#DC2626;--red-pale:#FEE2E2;--purple:#7C3AED;--purple-pale:#EDE9FE;--white:#fff;--off-white:#F7FAFC;--grey-1:#EEF2F7;--grey-2:#C8D4E3;--grey-3:#8CA0B8;--text:#1A2B42;--text-soft:#4A637A;--shadow-sm:0 2px 8px rgba(11,33,64,.10);--shadow-md:0 8px 28px rgba(11,33,64,.14);--radius:12px;--t:.28s cubic-bezier(.25,.8,.25,1);--sb:240px}
+    body{font-family:'DM Sans',sans-serif;color:var(--text);background:var(--off-white);display:flex;min-height:100vh}
+    .sidebar{width:var(--sb);background:#0B1225;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100}
+    .sb-logo{padding:18px 16px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;text-decoration:none}
+    .sb-logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--teal),var(--navy-light));border-radius:8px;display:flex;align-items:center;justify-content:center}
+    .sb-logo-icon svg{width:16px;height:16px;fill:white}
+    .sln{font-family:'DM Serif Display',serif;font-size:15px;color:white}.sln span{color:var(--teal-light)}
+    .sls{font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.08em}
+    .sb-role{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+    .srb{background:linear-gradient(135deg,rgba(11,33,64,.8),rgba(13,124,140,.4));border:1px solid rgba(20,168,188,.3);border-radius:8px;padding:9px 12px;display:flex;align-items:center;gap:9px}
+    .sri{font-size:18px}.srn{font-size:12.5px;font-weight:700;color:white}.srd{font-size:10px;color:rgba(255,255,255,.4)}
+    .sb-nav{flex:1;padding:10px 8px;overflow-y:auto}
+    .sb-sec{font-size:9px;font-weight:700;color:rgba(255,255,255,.3);letter-spacing:.1em;text-transform:uppercase;padding:10px 10px 5px}
+    .sb-lnk{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:8px;font-size:13px;font-weight:500;color:rgba(255,255,255,.6);transition:all var(--t);margin-bottom:1px;cursor:pointer;text-decoration:none}
+    .sb-lnk:hover{background:rgba(255,255,255,.07);color:white}
+    .sb-lnk.active{background:rgba(13,124,140,.3);color:var(--teal-light)}
+    .sl-i{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+    .sl-b{margin-left:auto;background:var(--red);color:white;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px}
+    .sb-foot{padding:12px 14px;border-top:1px solid rgba(255,255,255,.08)}
+    .sb-out{display:flex;align-items:center;gap:7px;font-size:12.5px;color:rgba(255,255,255,.4);cursor:pointer;padding:7px 10px;border-radius:7px;transition:all var(--t);background:none;border:none;width:100%;font-family:'DM Sans',sans-serif}
+    .sb-out:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.7)}
+    .main{margin-left:var(--sb);flex:1}
+    .topbar{background:white;border-bottom:1px solid var(--grey-1);padding:0 26px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:90;box-shadow:var(--shadow-sm)}
+    .topbar-title{font-size:15px;font-weight:700;color:var(--navy)}
+    .topbar-r{display:flex;align-items:center;gap:10px}
+    .nb{position:relative;width:32px;height:32px;background:var(--grey-1);border:none;border-radius:7px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center}
+    .nd{position:absolute;top:4px;right:4px;width:7px;height:7px;background:var(--red);border-radius:50%;border:2px solid white}
+    .btn-s{padding:6px 13px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all var(--t);display:inline-flex;align-items:center;gap:5px}
+    .bp{background:linear-gradient(135deg,var(--navy),var(--navy-light));color:white}
+    .bo{background:white;border:1.5px solid var(--grey-2);color:var(--text-soft)}
+    .content{padding:24px 26px}
+    .ps{display:none}.ps.active{display:block;animation:fu .3s ease}
+    @keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    .ph{margin-bottom:20px}
+    .ph-e{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+    .ph h1{font-family:'DM Serif Display',serif;font-size:26px;color:var(--navy)}
+    .ph p{font-size:13px;color:var(--text-soft);margin-top:4px}
+    .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}
+    .sc{background:white;border-radius:var(--radius);border:1.5px solid var(--grey-1);padding:16px}
+    .sc-top{display:flex;justify-content:space-between;align-items:start;margin-bottom:10px}
+    .sc-ic{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px}
+    .ic-t{background:var(--teal-pale)}.ic-a{background:var(--amber-pale)}.ic-g{background:var(--green-pale)}.ic-p{background:var(--purple-pale)}
+    .sc-tag{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:5px}
+    .tu{background:var(--green-pale);color:var(--green)}.td{background:var(--red-pale);color:var(--red)}
+    .sc-v{font-family:'DM Serif Display',serif;font-size:24px;color:var(--navy)}
+    .sc-l{font-size:12px;color:var(--text-soft);margin-top:2px}
+    .card{background:white;border-radius:var(--radius);border:1.5px solid var(--grey-1);overflow:hidden;margin-bottom:16px}
+    .ch{padding:13px 18px;border-bottom:1px solid var(--grey-1);display:flex;justify-content:space-between;align-items:center}
+    .ch h3{font-size:14px;font-weight:700;color:var(--navy)}
+    table{width:100%;border-collapse:collapse}
+    th{text-align:left;font-size:10px;font-weight:700;color:var(--grey-3);letter-spacing:.07em;text-transform:uppercase;padding:9px 16px;background:var(--grey-1)}
+    td{padding:11px 16px;font-size:13px;border-bottom:1px solid var(--grey-1);color:var(--text-soft)}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:var(--off-white)}
+    .tb{font-weight:600;color:var(--navy)}
+    .bx{display:inline-flex;align-items:center;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:12px}
+    .bg{background:var(--green-pale);color:var(--green)}.ba{background:var(--amber-pale);color:var(--amber)}.br{background:var(--red-pale);color:var(--red)}.bt{background:var(--teal-pale);color:var(--teal)}.bp2{background:var(--purple-pale);color:var(--purple)}
+    .two-c{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .three-c{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:18px}
+    /* usuarios */
+    .user-row{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--grey-1)}
+    .user-row:last-child{border-bottom:none}
+    .u-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:white;flex-shrink:0}
+    .u-info{flex:1}
+    .u-name{font-size:13.5px;font-weight:600;color:var(--navy)}
+    .u-sub{font-size:11.5px;color:var(--grey-3);margin-top:1px}
+    .u-actions{display:flex;gap:6px;align-items:center}
+    .btn-xs{padding:4px 10px;border-radius:6px;font-size:11.5px;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif}
+    .bx-p{background:var(--teal-pale);color:var(--teal)}.bx-r{background:var(--red-pale);color:var(--red)}
+    /* alianza */
+    .al-row{display:flex;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid var(--grey-1)}
+    .al-row:last-child{border-bottom:none}
+    .al-info{flex:1}
+    .al-name{font-size:13.5px;font-weight:700;color:var(--navy)}
+    .al-sub{font-size:11.5px;color:var(--grey-3);margin-top:1px}
+    /* KPI gauge */
+    .kpi-card{background:white;border-radius:var(--radius);border:1.5px solid var(--grey-1);padding:18px;text-align:center}
+    .kpi-val{font-family:'DM Serif Display',serif;font-size:32px;color:var(--navy);margin:10px 0 4px}
+    .kpi-lbl{font-size:12px;color:var(--text-soft)}
+    .kpi-bar{height:6px;background:var(--grey-1);border-radius:3px;overflow:hidden;margin-top:10px}
+    .kpi-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--navy),var(--teal))}
+    @media(max-width:900px){.sg{grid-template-columns:repeat(2,1fr)}.two-c,.three-c{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="inicio.html" class="sb-logo">
+    <div class="sb-logo-icon"><svg viewBox="0 0 24 24"><path d="M11 3H13V8H18V10H13V22H11V10H6V8H11V3Z"/></svg></div>
+    <div><div class="sln">MEDI<span>STOCK</span></div><div class="sls">Admin</div></div>
+  </a>
+  <div class="sb-role">
+    <div class="srb"><span class="sri">⚙️</span><div><div class="srn">Administrador</div><div class="srd">Acceso total al sistema</div></div></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-sec">Sistema</div>
+    <a class="sb-lnk active" onclick="show('resumen')"><span class="sl-i">📊</span>Panel general</a>
+    <a class="sb-lnk" onclick="show('usuarios')"><span class="sl-i">👥</span>Gestión de usuarios</a>
+    <a class="sb-lnk" onclick="show('ventas')"><span class="sl-i">💰</span>Informes de venta</a>
+    <a class="sb-lnk" onclick="show('alianzas')"><span class="sl-i">🤝</span>Alianzas clínicas</a>
+    <div class="sb-sec">Configuración</div>
+    <a class="sb-lnk" onclick="show('sistema')"><span class="sl-i">🔧</span>Configuración</a>
+    <a class="sb-lnk" onclick="show('api')"><span class="sl-i">🔌</span>API &amp; Integraciones</a>
+  </nav>
+  <div class="sb-foot"><button class="sb-out" onclick="location.href='inicio.html'">🚪 Salir</button></div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title" id="tt">Panel general — Administrador</span>
+    <div class="topbar-r">
+      <button class="nb">🔔<span class="nd"></span></button>
+      <button class="btn-s bp" onclick="show('usuarios')">+ Agregar usuario</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- RESUMEN -->
+    <div class="ps active" id="sec-resumen">
+      <div class="ph"><div class="ph-e">Vista global</div><h1>Panel de administración</h1><p>Estado completo del sistema MEDISTOCK</p></div>
+      <div class="sg">
+        <div class="sc"><div class="sc-top"><div class="sc-ic ic-g">💰</div><span class="sc-tag tu">↑ 18%</span></div><div class="sc-v">$48.2M</div><div class="sc-l">Ventas este mes</div></div>
+        <div class="sc"><div class="sc-top"><div class="sc-ic ic-t">👥</div><span class="sc-tag tu">+8 nuevos</span></div><div class="sc-v">142</div><div class="sc-l">Usuarios activos</div></div>
+        <div class="sc"><div class="sc-top"><div class="sc-ic ic-a">📦</div><span class="sc-tag td">3 críticos</span></div><div class="sc-v">4.214</div><div class="sc-l">SKUs en stock</div></div>
+        <div class="sc"><div class="sc-top"><div class="sc-ic ic-p">🤝</div></div><div class="sc-v">22</div><div class="sc-l">Alianzas activas</div></div>
+      </div>
+      <div class="three-c">
+        <div class="kpi-card"><div style="font-size:22px">📈</div><div class="kpi-val">98.4%</div><div class="kpi-lbl">Tasa de entrega</div><div class="kpi-bar"><div class="kpi-fill" style="width:98%"></div></div></div>
+        <div class="kpi-card"><div style="font-size:22px">⚡</div><div class="kpi-val">3.2h</div><div class="kpi-lbl">Tiempo despacho RM</div><div class="kpi-bar"><div class="kpi-fill" style="width:80%;background:linear-gradient(90deg,var(--green),var(--teal))"></div></div></div>
+        <div class="kpi-card"><div style="font-size:22px">⭐</div><div class="kpi-val">4.8/5</div><div class="kpi-lbl">Satisfacción cliente</div><div class="kpi-bar"><div class="kpi-fill" style="width:96%;background:linear-gradient(90deg,var(--amber),var(--green))"></div></div></div>
+      </div>
+      <div class="two-c">
+        <div class="card">
+          <div class="ch"><h3>Actividad reciente</h3></div>
+          <table>
+            <thead><tr><th>Evento</th><th>Usuario</th><th>Hora</th></tr></thead>
+            <tbody>
+              <tr><td>✅ Pago aprobado Webpay</td><td>Consumidor Final</td><td>08:22</td></tr>
+              <tr><td>👔 Cotización aprobada COT-0421</td><td>Ejecutivo</td><td>07:45</td></tr>
+              <tr><td>📦 Despacho generado MS-8821</td><td>Logística</td><td>07:30</td></tr>
+              <tr><td>🔔 Alerta stock: Monitor OMRON</td><td>Sistema</td><td>07:00</td></tr>
+              <tr><td>👤 Nuevo usuario registrado</td><td>Paciente (Webpay)</td><td>06:48</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="ch"><h3>Top clientes B2B</h3></div>
+          <table>
+            <thead><tr><th>Institución</th><th>Ventas</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td class="tb">Clínica Las Condes</td><td>$42M</td><td><span class="bx bg">Activo</span></td></tr>
+              <tr><td class="tb">Hospital FACH</td><td>$28M</td><td><span class="bx bg">Activo</span></td></tr>
+              <tr><td class="tb">Clínica Bupa</td><td>$31M</td><td><span class="bx bg">Activo</span></td></tr>
+              <tr><td class="tb">Red Salud UC</td><td>$19M</td><td><span class="bx bg">Activo</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- USUARIOS -->
+    <div class="ps" id="sec-usuarios">
+      <div class="ph"><div class="ph-e">RRHH</div><h1>Gestión de usuarios</h1><p>Administra roles y accesos del sistema</p></div>
+      <div class="card">
+        <div class="ch"><h3>Usuarios del sistema</h3><button class="btn-s bp" onclick="window.open('http://localhost/phpmyadmin/','_blank')">+ Nuevo usuario</button></div>
+        <div id="usuarios-list">
+          <div style="text-align:center;padding:40px;color:#94a3b8">⏳ Cargando usuarios...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VENTAS -->
+    <div class="ps" id="sec-ventas">
+      <div class="ph"><div class="ph-e">Reportes</div><h1>Informes de venta</h1><p>Análisis completo de ingresos y transacciones</p></div>
+      <div class="sg">
+        <div class="sc"><div class="sc-top"><div class="sc-ic ic-g">📊</div><span class="sc-tag tu">↑ 18%</span></div><div class="sc-v">$48.2M</div><div class="sc-l">Ingresos marzo</div></div>
+        <div class="sc"><div class="sc-top"><div class="sc-ic ic-t">🛒</div><span class="sc-tag tu">↑ 24%</span></div><div class="sc-v">847</div><div class="sc-l">Transacciones</div></div>
+        <div class="sc"><div class="sc-top"><div class="sc-ic ic-a">💳</div></div><div class="sc-v">$56.9K</div><div class="sc-l">Ticket promedio</div></div>
+        <div class="sc"><div class="sc-top"><div class="sc-ic ic-p">🌟</div></div><div class="sc-v">68%</div><div class="sc-l">Clientes recurrentes</div></div>
+      </div>
+      <div class="card">
+        <div class="ch"><h3>Ventas por canal</h3><button class="btn-s bp">📥 Exportar</button></div>
+        <table>
+          <thead><tr><th>Canal</th><th>Transacciones</th><th>Ingresos</th><th>% del total</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td class="tb">🏥 B2B Institucional (Transferencia)</td><td>312</td><td>$41.8M</td><td>87%</td><td><span class="bx bg">Activo</span></td></tr>
+            <tr><td class="tb">💳 B2C Webpay Plus</td><td>535</td><td>$6.4M</td><td>13%</td><td><span class="bx bg">Activo</span></td></tr>
+            <tr><td class="tb">🏦 Aseguradoras</td><td>48</td><td>$2.1M</td><td>4%</td><td><span class="bx bt">Conciliando</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ALIANZAS -->
+    <div class="ps" id="sec-alianzas">
+      <div class="ph"><div class="ph-e">Partnerships</div><h1>Alianzas estratégicas</h1><p>Gestión de convenios con clínicas e instituciones</p></div>
+      <div class="card">
+        <div class="ch"><h3>Alianzas activas</h3><button class="btn-s bp">+ Nueva alianza</button></div>
+        <div>
+          <div class="al-row"><div style="width:40px;height:40px;border-radius:10px;background:var(--teal-pale);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🏥</div><div class="al-info"><div class="al-name">Clínica Las Condes</div><div class="al-sub">Red privada · Convenio exclusivo · Precio -12% · Crédito 60 días</div></div><span class="bx bg">Activo</span><a href="#" style="font-size:12px;color:var(--teal);font-weight:600;text-decoration:none;margin-left:12px">Gestionar →</a></div>
+          <div class="al-row"><div style="width:40px;height:40px;border-radius:10px;background:var(--grey-1);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">✈️</div><div class="al-info"><div class="al-name">Hospital FACH</div><div class="al-sub">Institución pública · Convenio Marco · Precio -8% · Factura 30 días</div></div><span class="bx bg">Activo</span><a href="#" style="font-size:12px;color:var(--teal);font-weight:600;text-decoration:none;margin-left:12px">Gestionar →</a></div>
+          <div class="al-row"><div style="width:40px;height:40px;border-radius:10px;background:var(--amber-pale);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🔵</div><div class="al-info"><div class="al-name">Red Salud UC</div><div class="al-sub">Red universitaria · Convenio estándar · Precio -5%</div></div><span class="bx ba">Renovación</span><a href="#" style="font-size:12px;color:var(--teal);font-weight:600;text-decoration:none;margin-left:12px">Gestionar →</a></div>
+          <div class="al-row"><div style="width:40px;height:40px;border-radius:10px;background:var(--purple-pale);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">💊</div><div class="al-info"><div class="al-name">Isapre Consalud</div><div class="al-sub">Aseguradora · Pago diferido · Convenio cobertura domiciliaria</div></div><span class="bx bg">Activo</span><a href="#" style="font-size:12px;color:var(--teal);font-weight:600;text-decoration:none;margin-left:12px">Gestionar →</a></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SISTEMA -->
+    <div class="ps" id="sec-sistema">
+      <div class="ph"><div class="ph-e">Configuración</div><h1>Configuración del sistema</h1><p>Parámetros generales de MEDISTOCK</p></div>
+      <div class="two-c">
+        <div class="card" style="padding:24px">
+          <h3 style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:16px">Parámetros generales</h3>
+          <div style="display:flex;flex-direction:column;gap:14px;font-size:13.5px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="color:var(--text-soft)">Stock mínimo alerta</span><input type="number" value="20" style="width:70px;padding:5px 8px;border:1.5px solid var(--grey-2);border-radius:7px;font-family:'DM Sans',sans-serif;font-size:13px;text-align:center"/></div>
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="color:var(--text-soft)">IVA estándar (%)</span><input type="number" value="19" style="width:70px;padding:5px 8px;border:1.5px solid var(--grey-2);border-radius:7px;font-family:'DM Sans',sans-serif;font-size:13px;text-align:center"/></div>
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="color:var(--text-soft)">Crédito máx. días B2B</span><input type="number" value="60" style="width:70px;padding:5px 8px;border:1.5px solid var(--grey-2);border-radius:7px;font-family:'DM Sans',sans-serif;font-size:13px;text-align:center"/></div>
+            <button class="btn-s bp" style="width:100%;justify-content:center;padding:10px">Guardar cambios</button>
+          </div>
+        </div>
+        <div class="card" style="padding:24px">
+          <h3 style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:16px">Estado de servicios</h3>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span>🔒 Webpay Plus (Transbank)</span><span class="bx bg">✓ Online</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center"><span>📦 Shippo API (Logística)</span><span class="bx bg">✓ Online</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center"><span>🗄️ Base de datos</span><span class="bx bg">✓ Online</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center"><span>🌐 API REST pública</span><span class="bx bg">✓ Online</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center"><span>📧 Servidor de emails</span><span class="bx ba">⚠ Lento</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- API -->
+    <div class="ps" id="sec-api">
+      <div class="ph"><div class="ph-e">Integraciones</div><h1>API &amp; Integraciones</h1><p>Gestiona las conexiones del sistema MEDISTOCK</p></div>
+      <div class="card">
+        <div class="ch"><h3>Endpoints de la API REST</h3><button class="btn-s bp">📖 Ver documentación</button></div>
+        <table>
+          <thead><tr><th>Endpoint</th><th>Método</th><th>Descripción</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td class="tb"><code style="font-size:12px;background:var(--grey-1);padding:2px 6px;border-radius:4px">/api/v1/productos</code></td><td><span class="bx bt">GET</span></td><td>Catálogo completo de productos</td><td><span class="bx bg">Activo</span></td></tr>
+            <tr><td class="tb"><code style="font-size:12px;background:var(--grey-1);padding:2px 6px;border-radius:4px">/api/v1/productos/:sku</code></td><td><span class="bx bt">GET</span></td><td>Producto por SKU + stock en tiempo real</td><td><span class="bx bg">Activo</span></td></tr>
+            <tr><td class="tb"><code style="font-size:12px;background:var(--grey-1);padding:2px 6px;border-radius:4px">/api/webpay/crear</code></td><td><span class="bx" style="background:#FEF3C7;color:#92400E">POST</span></td><td>Iniciar transacción Webpay Plus</td><td><span class="bx bg">Activo</span></td></tr>
+            <tr><td class="tb"><code style="font-size:12px;background:var(--grey-1);padding:2px 6px;border-radius:4px">/api/webpay/confirmar</code></td><td><span class="bx" style="background:#FEF3C7;color:#92400E">POST</span></td><td>Confirmar pago Webpay (commit)</td><td><span class="bx bg">Activo</span></td></tr>
+            <tr><td class="tb"><code style="font-size:12px;background:var(--grey-1);padding:2px 6px;border-radius:4px">/api/shippo/tracking</code></td><td><span class="bx bt">GET</span></td><td>Seguimiento de envíos por orden</td><td><span class="bx ba">Sandbox</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card" style="padding:20px">
+        <h3 style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:12px">Variables de entorno</h3>
+        <div style="background:#0B1225;border-radius:10px;padding:16px;font-family:monospace;font-size:12px;color:#A8B8D0;line-height:2">
+          <span style="color:#14A8BC">TBK_COMMERCE_CODE</span>=597055555532 <span style="color:#4A637A"># Ambiente integración</span><br/>
+          <span style="color:#14A8BC">TBK_BASE_URL</span>=https://webpay3gint.transbank.cl<br/>
+          <span style="color:#14A8BC">SHIPPO_API_KEY</span>=<span style="color:#D4890A">*** configurar ***</span><br/>
+          <span style="color:#14A8BC">PORT</span>=3000<br/>
+          <span style="color:#14A8BC">DB_URL</span>=<span style="color:#D4890A">*** configurar en fase BD ***</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const T={resumen:'Panel general — Administrador',usuarios:'Gestión de usuarios',ventas:'Informes de venta',alianzas:'Alianzas estratégicas',sistema:'Configuración del sistema',api:'API & Integraciones'};
+  function show(id){
+    document.querySelectorAll('.ps').forEach(s=>s.classList.remove('active'));
+    document.querySelectorAll('.sb-lnk').forEach(l=>l.classList.remove('active'));
+    document.getElementById('sec-'+id).classList.add('active');
+    document.getElementById('tt').textContent=T[id]||id;
+    event?.target?.closest('.sb-lnk')?.classList.add('active');
+  }
+  function cerrarSesion() {
+    localStorage.removeItem('ms_access_token');
+    localStorage.removeItem('ms_refresh_token');
+    localStorage.removeItem('medistock_user');
+    localStorage.removeItem('medistock_cart');
+    window.location.href = 'inicio.html';
+  }
+  // Verificar sesión
+  const _u = JSON.parse(localStorage.getItem('medistock_user') || 'null');
+  if (!_u) window.location.href = 'login.html';
+
+  // ── Cargar usuarios reales desde MySQL ───────────────────────
+  const ROL_COLORS = {
+    admin:     'background:linear-gradient(135deg,#1e293b,#334155);color:white',
+    ejecutivo: 'background:#DBEAFE;color:#1D4ED8',
+    logistica: 'background:#E0F2FE;color:#0369A1',
+    finanzas:  'background:#EDE9FE;color:#6D28D9',
+    clinica:   'background:#DCFCE7;color:#15803D',
+    paciente:  'background:#FEF9C3;color:#A16207',
+  };
+
+  async function cargarUsuarios() {
+    const container = document.getElementById('usuarios-list');
+    if (!container) return;
+    try {
+      const resp = await apiFetch('/auth/usuarios/');
+      if (!resp || !resp.ok) {
+        container.innerHTML = '<div style="text-align:center;padding:30px;color:#ef4444">⚠️ Sin permisos o error al cargar usuarios.</div>';
+        return;
+      }
+      const data = await resp.json();
+      const usuarios = data.usuarios || [];
+      if (usuarios.length === 0) {
+        container.innerHTML = '<div style="text-align:center;padding:30px;color:#94a3b8">No hay usuarios registrados aún.</div>';
+        return;
+      }
+      container.innerHTML = usuarios.map(u => {
+        const initials = (u.nombre || u.email).split(' ').slice(0,2).map(w => w[0]).join('').toUpperCase();
+        const badgeStyle = ROL_COLORS[u.rol] || 'background:#f1f5f9;color:#475569';
+        const subLabel = u.razon_social ? `${u.rol_label} · ${u.email}` : `${u.rol_label} · ${u.email}`;
+        const statusBtn = u.is_active
+          ? `<button class="btn-xs bx-r" onclick="toggleUsuario(${u.id}, this)">Deshabilitar</button>`
+          : `<button class="btn-xs" style="background:#DCFCE7;color:#15803D" onclick="toggleUsuario(${u.id}, this)">Habilitar</button>`;
+        const rowStyle = u.is_active ? '' : 'opacity:0.5';
+        return `
+          <div class="user-row" id="urow-${u.id}" style="${rowStyle}">
+            <div class="u-avatar" style="background:linear-gradient(135deg,var(--navy),var(--teal))">${initials}</div>
+            <div class="u-info">
+              <div class="u-name">${u.nombre}</div>
+              <div class="u-sub">${subLabel}</div>
+            </div>
+            <span class="bx" style="${badgeStyle}">${u.rol_label}</span>
+            <div class="u-actions">
+              <button class="btn-xs bx-p" onclick="window.open('http://localhost/phpmyadmin/','_blank')">Editar</button>
+              ${statusBtn}
+            </div>
+          </div>`;
+      }).join('');
+    } catch(e) {
+      container.innerHTML = '<div style="text-align:center;padding:30px;color:#ef4444">⚠️ Error conectando con el backend. ¿Está corriendo python main.py?</div>';
+    }
+  }
+
+  async function toggleUsuario(id, btn) {
+    btn.disabled = true;
+    btn.textContent = '...';
+    try {
+      const resp = await apiFetch(`/auth/usuarios/${id}/toggle/`, { method: 'PATCH', body: JSON.stringify({}) });
+      if (resp && resp.ok) {
+        await cargarUsuarios();
+      }
+    } catch(e) { btn.disabled = false; }
+  }
+
+  // Cargar al abrir la sección usuarios
+  const _origShow = window.show;
+  window.show = function(sec) {
+    _origShow && _origShow(sec);
+    if (sec === 'usuarios') cargarUsuarios();
+  };
+  // Si ya está en usuarios al cargar
+  if (document.getElementById('sec-usuarios')?.style.display !== 'none') cargarUsuarios();
+</script>
+<script src="api.js"></script>
+</body>
+</html>
