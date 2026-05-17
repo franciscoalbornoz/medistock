@@ -199,7 +199,6 @@
 </head>
 <body>
 
-<!-- TOPBAR -->
 <div class="topbar">
   <div class="container" style="display:flex;justify-content:space-between;align-items:center;">
     <span>📍 Providencia, Santiago · 3 centros RM · 2 centros Sur</span>
@@ -207,7 +206,6 @@
   </div>
 </div>
 
-<!-- NAVBAR -->
 <nav class="navbar">
   <div class="container">
     <a href="inicio.html" class="logo">
@@ -237,7 +235,6 @@
   </div>
 </nav>
 
-<!-- PAGE HEADER -->
 <div class="page-header">
   <div class="container">
     <div class="ph-breadcrumb">
@@ -250,11 +247,9 @@
   </div>
 </div>
 
-<!-- CATALOG BODY -->
 <div class="container">
   <div class="catalog-layout">
 
-    <!-- SIDEBAR -->
     <aside class="sidebar">
       <div class="sidebar-card">
         <div class="sidebar-title">Categorías</div>
@@ -285,7 +280,6 @@
       </div>
     </aside>
 
-    <!-- PRODUCTS -->
     <div class="products-area">
       <div class="products-bar">
         <div class="products-count">Mostrando <strong id="prodCount">0</strong> productos</div>
@@ -298,16 +292,13 @@
       </div>
 
       <div class="product-grid" id="productGrid">
-        <!-- Cards rendered by JS -->
-      </div>
+        </div>
     </div>
   </div>
 </div>
 
-<!-- CART OVERLAY -->
 <div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
 
-<!-- CART DRAWER -->
 <div class="cart-drawer" id="cartDrawer">
   <div class="cart-head">
     <h3>🛒 Carrito</h3>
@@ -335,7 +326,6 @@
 </div>
 
 
-<!-- LOGIN REQUIRED MODAL -->
 <div class="modal-overlay" id="loginRequired" style="display:none;position:fixed;inset:0;z-index:2000;background:rgba(11,33,64,.55);backdrop-filter:blur(8px);align-items:center;justify-content:center;">
   <div style="background:white;border-radius:20px;width:100%;max-width:420px;margin:20px;box-shadow:0 24px 64px rgba(11,33,64,.22);overflow:hidden;animation:modalIn .3s cubic-bezier(.34,1.56,.64,1)">
     <div style="background:linear-gradient(135deg,var(--navy),var(--teal));padding:32px;text-align:center;position:relative;">
@@ -357,10 +347,8 @@
 <style>
 @keyframes modalIn { from{opacity:0;transform:scale(.9)} to{opacity:1;transform:scale(1)} }
 </style>
-<!-- TOAST CONTAINER -->
 <div class="toast-container" id="toastContainer"></div>
 
-<!-- api.js debe cargarse ANTES del script inline para que ProductosAPI esté disponible -->
 <script src="api.js"></script>
 <script>
 /* ============================================================
@@ -397,6 +385,14 @@ function addToCart(productId) {
 
   let cart = getCart();
   const idx = cart.findIndex(i => i.id === productId);
+  
+  // Validar si la cantidad actual en el carrito más la nueva supera el stock real
+  const qtyActualEnCarrito = idx > -1 ? cart[idx].qty : 0;
+  if (qtyActualEnCarrito + qty > prod.stock) {
+    showToast('⚠️', `Solo hay ${prod.stock} uds disponibles en total.`);
+    return;
+  }
+
   if (idx > -1) {
     cart[idx].qty += qty;
   } else {
@@ -425,7 +421,18 @@ function updateCartQty(productId, delta) {
   let cart = getCart();
   const idx = cart.findIndex(i => i.id === productId);
   if (idx === -1) return;
-  cart[idx].qty = Math.max(1, cart[idx].qty + delta);
+
+  // Validar stock máximo al alterar cantidades desde el drawer del carrito
+  const prod = PRODUCTOS.find(p => p.id === productId);
+  let nuevaQty = cart[idx].qty + delta;
+
+  if (nuevaQty < 1) nuevaQty = 1;
+  if (prod && nuevaQty > prod.stock) {
+    nuevaQty = prod.stock;
+    showToast('⚠️', `Stock máximo alcanzado (${prod.stock} uds).`);
+  }
+
+  cart[idx].qty = nuevaQty;
   saveCart(cart);
   updateCartUI();
   renderCartDrawer();
@@ -685,13 +692,32 @@ function renderProducts(prods) {
   }).join('');
 }
 
+// Validar stock máximo en los botones selectores (+ y -) de la tarjeta de producto
 function changeQty(id, delta) {
   const input = document.getElementById('qty_' + id);
-  input.value = Math.max(1, parseInt(input.value) + delta);
+  const prod = PRODUCTOS.find(p => p.id === id);
+  let newVal = (parseInt(input.value) || 1) + delta;
+  
+  if (newVal < 1) newVal = 1;
+  if (prod && newVal > prod.stock) {
+    newVal = prod.stock;
+    showToast('⚠️', `Stock máximo alcanzado (${prod.stock} uds).`);
+  }
+  input.value = newVal;
 }
+
+// Validar stock máximo cuando se escribe manualmente en el input numérico
 function validateQty(id) {
   const input = document.getElementById('qty_' + id);
-  if (!input.value || parseInt(input.value) < 1) input.value = 1;
+  const prod = PRODUCTOS.find(p => p.id === id);
+  let val = parseInt(input.value);
+  
+  if (!val || val < 1) val = 1;
+  if (prod && val > prod.stock) {
+    val = prod.stock;
+    showToast('⚠️', `Solo hay ${prod.stock} unidades disponibles.`);
+  }
+  input.value = val;
 }
 
 /* ============================================================
@@ -744,28 +770,35 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderCartDrawer();
   MedistockUI.updateNavUser();
 
-  // Cargar productos directamente con fetch (más robusto que ProductosAPI)
   try {
-    const res = await fetch('/api/productos');
+    const res = await fetch('http://localhost:8000/api/productos');
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
 
     if (data.productos && data.productos.length > 0) {
-      const prods = data.productos.map(p => ({
-        id: p.id,
-        sku: p.sku,
-        cat: (p.categoria_nombre || '').toLowerCase(),
-        nombre: p.nombre,
-        laboratorio: p.laboratorio || '',
-        unidad: p.unidad || 'unidad',
-        precio: p.precio,
-        precioOld: p.precio_old || null,
-        stock: p.stock_total,
-        stockStatus: p.stock_status || 'ok',
-        imagen: p.imagen_nombre ? ('/imagenes/' + p.imagen_nombre) : null,
-        tag: p.stock_status === 'out' ? 'out' : (p.stock_status === 'low' ? 'low' : 'stock'),
-        nuevo: p.es_nuevo || false
-      }));
+      const prods = data.productos.map(p => {
+        // TRUCO DE STOCK DE SEGURIDAD: 
+        // Le decimos al frontend que hay 1 unidad menos de la real.
+        // Así, si en BD hay 1, el frontend ve 0 y dice "Sin stock".
+        const stockVenta = Math.max(0, p.stock_total - 1);
+        const estado = stockVenta === 0 ? 'out' : (p.stock_status === 'low' ? 'low' : 'ok');
+
+        return {
+          id: p.id,
+          sku: p.sku,
+          cat: (p.categoria_nombre || '').toLowerCase(),
+          nombre: p.nombre,
+          laboratorio: p.laboratorio || '',
+          unidad: p.unidad || 'unidad',
+          precio: p.precio,
+          precioOld: p.precio_old || null,
+          stock: stockVenta,
+          stockStatus: estado,
+          imagen: p.imagen_nombre ? ('/imagenes/' + p.imagen_nombre) : null,
+          tag: estado === 'out' ? 'out' : (estado === 'low' ? 'low' : 'stock'),
+          nuevo: p.es_nuevo || false
+        };
+      });
       PRODUCTOS.length = 0;
       prods.forEach(p => PRODUCTOS.push(p));
       actualizarSidebar(PRODUCTOS);
